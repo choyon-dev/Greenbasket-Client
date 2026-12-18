@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+  themes: false;
+}
+
+/* Colour roles and usage rules: docs/07-design-system.md */
+@plugin 'daisyui/theme' {
+  name: 'greenbasket';
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f1f6f1;
+  --color-base-300: #d7e2d9;
+  --color-base-content: #14261c;
+
+  --color-primary: #17633a;
+  --color-primary-content: #ffffff;
+  --color-secondary: #f6b02c;
+  --color-secondary-content: #2b1d00;
+  --color-accent: #b7321f;
+  --color-accent-content: #ffffff;
+  --color-neutral: #14261c;
+  --color-neutral-content: #f1f6f1;
+
+  --color-info: #1d5f8a;
+  --color-info-content: #ffffff;
+  --color-success: #17633a;
+  --color-success-content: #ffffff;
+  --color-warning: #f6b02c;
+  --color-warning-content: #2b1d00;
+  --color-error: #b7321f;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+}
+
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
