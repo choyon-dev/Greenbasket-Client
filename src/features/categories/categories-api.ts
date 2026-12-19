@@ -7,6 +7,7 @@ const categorySchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  description: z.string().nullable(),
   imageUrl: z.string().nullable(),
   isActive: z.boolean(),
 });
@@ -16,6 +17,7 @@ export type Category = z.infer<typeof categorySchema>;
 export interface CategoryInput {
   name: string;
   slug?: string;
+  description: string | null;
   imageUrl: string | null;
   isActive: boolean;
 }
@@ -45,5 +47,16 @@ export function useDeleteCategory(onDeleted: () => void) {
   return useAdminMutation({
     mutationFn: (id: string) => apiCommand(`/admin/categories/${id}`, { method: 'DELETE' }),
     onSuccess: onDeleted,
+  });
+}
+
+export function useArrangeCategories() {
+  return useAdminMutation({
+    mutationFn: (ids: string[]) =>
+      apiRequest('/admin/categories/order', {
+        method: 'PUT',
+        body: { ids },
+        schema: z.array(categorySchema),
+      }),
   });
 }

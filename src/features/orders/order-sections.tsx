@@ -48,7 +48,12 @@ export function OrderItemsSection({ order }: { order: OrderDetails }) {
       </ul>
       <dl className="mt-4 flex flex-col gap-1.5 tabular-nums">
         <AmountRow label="Items" amount={order.itemsSubtotal} />
-        {order.discount > 0 && <AmountRow label="Discount" amount={-order.discount} />}
+        {order.discount > 0 && (
+          <AmountRow
+            label={order.couponCode ? `Discount (${order.couponCode})` : 'Discount'}
+            amount={-order.discount}
+          />
+        )}
         <AmountRow label="Delivery" amount={order.deliveryCharge} />
         <AmountRow isTotal label="Total" amount={order.grandTotal} />
       </dl>

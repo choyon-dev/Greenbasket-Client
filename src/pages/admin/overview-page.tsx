@@ -13,7 +13,7 @@ import {
   type SalesRange,
 } from '@/features/overview/overview-api';
 import { SalesPanel } from '@/features/overview/sales-panel';
-import { SegmentedControl } from '@/features/overview/segmented-control';
+import { SegmentedControl } from '@/components/segmented-control';
 import { TopProducts } from '@/features/overview/top-products';
 import { useCurrentUser } from '@/features/session/use-current-user';
 import { PageTitle } from '@/features/store/page-title';

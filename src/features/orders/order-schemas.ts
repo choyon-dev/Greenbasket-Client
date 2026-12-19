@@ -62,6 +62,7 @@ const orderDetailsSchema = orderSummarySchema.extend({
   itemsSubtotal: z.number(),
   productSavings: z.number(),
   discount: z.number(),
+  couponCode: z.string().nullable(),
   deliveryCharge: z.number(),
   statusHistory: z.array(statusChangeSchema),
 });
@@ -83,6 +84,13 @@ export const adminOrderDetailsSchema = orderDetailsSchema.extend({
     }),
   ),
   payments: z.array(paymentSchema.extend({ isHighRisk: z.boolean() })),
+  notes: z.array(
+    z.object({
+      text: z.string(),
+      author: z.object({ name: z.string() }).nullable(),
+      createdAt: z.string(),
+    }),
+  ),
 });
 
 export const orderCountsSchema = z.object({

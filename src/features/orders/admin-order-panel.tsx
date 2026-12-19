@@ -5,6 +5,7 @@ import { FormSkeleton } from '@/components/skeletons';
 import { useCan } from '@/features/session/permissions';
 import { AdminOrderActions } from './admin-order-actions';
 import { useAdminOrder } from './admin-orders-api';
+import { OrderNotes } from './order-notes';
 import type { AdminOrderDetails } from './order-schemas';
 import { OrderDeliverySection, OrderHistorySection, OrderItemsSection } from './order-sections';
 import { PAYMENT_METHOD_LABELS } from './order-status';
@@ -38,6 +39,9 @@ function OrderContent({ order }: { order: AdminOrderDetails }) {
       )}
 
       <AdminOrderActions order={order} />
+      <Link to={`/admin/orders/${order.id}/receipt`} className="link self-start">
+        Open receipt
+      </Link>
       <OrderItemsSection order={order} />
       <OrderDeliverySection order={order}>
         <p className="break-words">{order.customerEmail}</p>
@@ -47,6 +51,7 @@ function OrderContent({ order }: { order: AdminOrderDetails }) {
           </Link>
         )}
       </OrderDeliverySection>
+      <OrderNotes order={order} />
       <OrderHistorySection history={order.statusHistory} />
     </div>
   );

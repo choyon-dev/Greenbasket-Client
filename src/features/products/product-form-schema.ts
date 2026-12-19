@@ -22,6 +22,8 @@ export const productFormSchema = z
     ),
     regularPrice: priceSchema,
     sellingPrice: priceSchema,
+    offerFrom: emptyToNull(z.string()),
+    offerUntil: emptyToNull(z.string()),
     /** Only for a new product. Later, stock changes through a recorded adjustment. */
     stock: wholeNumberSchema,
     lowStockThreshold: emptyToNull(wholeNumberSchema),
@@ -32,6 +34,10 @@ export const productFormSchema = z
   .refine(({ regularPrice, sellingPrice }) => sellingPrice <= regularPrice, {
     path: ['sellingPrice'],
     message: 'The selling price cannot be above the regular price.',
+  })
+  .refine(({ offerFrom, offerUntil }) => !offerFrom || !offerUntil || offerFrom <= offerUntil, {
+    path: ['offerUntil'],
+    message: 'The offer cannot end before it starts.',
   });
 
 export type ProductFormInput = z.input<typeof productFormSchema>;
@@ -47,6 +53,8 @@ export function getFormDefaults(product?: AdminProduct): ProductFormInput {
     sku: product?.sku ?? '',
     regularPrice: toTakaText(product?.regularPrice),
     sellingPrice: toTakaText(product?.sellingPrice),
+    offerFrom: product?.offerFrom ?? '',
+    offerUntil: product?.offerUntil ?? '',
     stock: '0',
     lowStockThreshold: product ? String(product.lowStockThreshold) : '',
     images: product?.images ?? [],

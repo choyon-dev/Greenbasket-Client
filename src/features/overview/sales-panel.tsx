@@ -4,7 +4,7 @@ import { formatCount, formatTakaAmount } from '@/lib/format';
 import { useSales, type SalesRange } from './overview-api';
 import { describeChange } from './sales-change';
 import { SalesChart, type SalesMeasure } from './sales-chart';
-import { SegmentedControl } from './segmented-control';
+import { SegmentedControl } from '@/components/segmented-control';
 
 const MEASURES: { value: SalesMeasure; label: string }[] = [
   { value: 'grossOrderValue', label: 'Order value' },

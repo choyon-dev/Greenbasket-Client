@@ -3,6 +3,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { PageHeader } from '@/components/page-header';
 import { FormSkeleton } from '@/components/skeletons';
 import { ArchiveCard } from '@/features/products/archive-card';
+import { DuplicateCard } from '@/features/products/duplicate-card';
 import { ProductForm } from '@/features/products/product-form';
 import { VisibilityLabel } from '@/features/products/product-labels';
 import { useAdminProduct } from '@/features/products/products-api';
@@ -47,7 +48,12 @@ export function ProductPage() {
         <ProductForm key={product.id} product={product} />
         <div className="flex flex-col gap-6">
           <StockCard product={product} />
-          {can('catalogue.edit') && <ArchiveCard product={product} />}
+          {can('catalogue.edit') && (
+            <>
+              <DuplicateCard product={product} />
+              <ArchiveCard product={product} />
+            </>
+          )}
         </div>
       </div>
     </>

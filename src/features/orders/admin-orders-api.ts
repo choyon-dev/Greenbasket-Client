@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
+import { useAdminMutation } from '@/lib/use-admin-mutation';
 import { usePageData } from '@/lib/use-page-data';
 import {
   adminOrderDetailsSchema,
@@ -72,5 +73,17 @@ export function useOrderAction(orderId: string) {
     mutationFn: (action: OrderAction) => sendAction(orderId, action),
     // Also after a failure: somebody else may have changed the order in the meantime.
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
+
+export function useAddOrderNote(orderId: string, onAdded: () => void) {
+  return useAdminMutation({
+    mutationFn: (text: string) =>
+      apiRequest(`/admin/orders/${orderId}/notes`, {
+        method: 'POST',
+        body: { text },
+        schema: adminOrderDetailsSchema,
+      }),
+    onSuccess: onAdded,
   });
 }

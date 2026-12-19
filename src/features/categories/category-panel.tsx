@@ -2,10 +2,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { FormFooter } from '@/components/form-footer';
-import { FormField, ToggleField } from '@/components/form-fields';
+import { FormField, TextareaField, ToggleField } from '@/components/form-fields';
 import { SidePanel } from '@/components/side-panel';
 import { SingleImageField } from '@/features/uploads/image-picker';
-import { nameSchema } from '@/lib/form-schemas';
+import { emptyToNull, nameSchema } from '@/lib/form-schemas';
 import { showServerErrors } from '@/lib/server-errors';
 import { optionalSlugSchema } from '@/lib/slug-schema';
 import { useSaveCategory, type Category } from './categories-api';
@@ -13,6 +13,7 @@ import { useSaveCategory, type Category } from './categories-api';
 const categoryFormSchema = z.object({
   name: nameSchema,
   slug: optionalSlugSchema,
+  description: emptyToNull(z.string().max(300, 'Use at most 300 characters.')),
   imageUrl: z.string().nullable(),
   isActive: z.boolean(),
 });
@@ -29,6 +30,7 @@ export function CategoryPanel({ category, onClose }: CategoryPanelProps) {
     defaultValues: {
       name: category?.name ?? '',
       slug: category?.slug ?? '',
+      description: category?.description ?? '',
       imageUrl: category?.imageUrl ?? null,
       isActive: category?.isActive ?? true,
     },
@@ -54,6 +56,12 @@ export function CategoryPanel({ category, onClose }: CategoryPanelProps) {
           hint="Part of the link to this category. Leave it empty to create it from the name."
           error={formState.errors.slug?.message}
           {...register('slug')}
+        />
+        <TextareaField
+          label="Description (optional)"
+          hint="Shown at the top of the category in the shop."
+          error={formState.errors.description?.message}
+          {...register('description')}
         />
         <Controller
           control={control}

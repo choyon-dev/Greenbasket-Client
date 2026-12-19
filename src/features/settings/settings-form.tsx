@@ -48,6 +48,7 @@ const settingsFormSchema = z.object({
   ]),
   deliveryNote: optionalText(500),
   defaultLowStockThreshold: wholeNumberSchema,
+  notificationEmail: emptyToNull(emailSchema),
 });
 
 type FormInput = z.input<typeof settingsFormSchema>;
@@ -71,6 +72,7 @@ function getDefaults(settings: StoreSettings): FormInput {
     deliveryAreas: settings.deliveryAreas.join('\n'),
     deliveryNote: settings.deliveryNote ?? '',
     defaultLowStockThreshold: String(settings.defaultLowStockThreshold),
+    notificationEmail: settings.notificationEmail ?? '',
   };
 }
 
@@ -202,7 +204,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
           />
           <TextareaField
             label="Delivery areas"
-            hint="One per line."
+            hint="One per line. Orders from other areas are refused. Leave it empty to deliver everywhere."
             error={errors.deliveryAreas?.message}
             {...register('deliveryAreas')}
           />
@@ -222,6 +224,13 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             hint="Used for new products without their own value."
             error={errors.defaultLowStockThreshold?.message}
             {...register('defaultLowStockThreshold')}
+          />
+          <FormField
+            label="Send stock warnings to"
+            type="email"
+            hint="Leave it empty for no emails. Only staff see this address."
+            error={errors.notificationEmail?.message}
+            {...register('notificationEmail')}
           />
           <FormField
             label="Currency"

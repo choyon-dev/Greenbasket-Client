@@ -1,0 +1,129 @@
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { OrderButtons } from '@/components/order-buttons';
+import { ProductThumbnail } from '@/components/product-thumbnail';
+import { SearchInput } from '@/components/search-input';
+import { useAdminProducts, type AdminProduct } from '@/features/products/products-api';
+import { moveItem } from '@/lib/move-item';
+import type { FeaturedProduct } from './home-content-api';
+
+const MAX_FEATURED = 12;
+const RESULT_COUNT = 5;
+
+function toFeatured({
+  id,
+  name,
+  unit,
+  images,
+  isPublished,
+  isActive,
+}: AdminProduct): FeaturedProduct {
+  // The server answers with the exact state after saving. It also knows hidden categories.
+  return {
+    id,
+    name,
+    unit,
+    imageUrl: images[0]?.url ?? null,
+    isVisible: isPublished && isActive,
+  };
+}
+
+function ProductSearch({
+  chosenIds,
+  onAdd,
+}: {
+  chosenIds: string[];
+  onAdd: (product: FeaturedProduct) => void;
+}) {
+  const [search, setSearch] = useState('');
+  const { data } = useAdminProducts({ search });
+  const results = data?.items.filter(({ id }) => !chosenIds.includes(id)).slice(0, RESULT_COUNT);
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex">
+        <SearchInput
+          label="Search a product to add"
+          placeholder="Search a product to add"
+          value={search}
+          onChange={setSearch}
+        />
+      </div>
+      {search && results && (
+        <ul aria-label="Found products" className="flex flex-col gap-2">
+          {results.length === 0 && <li>No other product matches.</li>}
+          {results.map((product) => (
+            <li key={product.id} className="flex items-center gap-3">
+              <ProductThumbnail name={product.name} imageUrl={product.images[0]?.url ?? null} />
+              <p className="min-w-0 flex-1">
+                {product.name} <span className="text-sm text-base-content/75">{product.unit}</span>
+              </p>
+              <button
+                type="button"
+                aria-label={`Add ${product.name}`}
+                className="btn btn-sm"
+                onClick={() => onAdd(toFeatured(product))}
+              >
+                Add
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+interface FeaturedProductsFieldProps {
+  products: FeaturedProduct[];
+  onChange: (products: FeaturedProduct[]) => void;
+}
+
+export function FeaturedProductsField({ products, onChange }: FeaturedProductsFieldProps) {
+  return (
+    <div className="flex flex-col gap-5">
+      {products.length > 0 ? (
+        <ol aria-label="Featured products" className="flex flex-col">
+          {products.map((product, index) => (
+            <li
+              key={product.id}
+              className="flex items-center gap-3 border-b border-base-300 py-2 last:border-0"
+            >
+              <ProductThumbnail name={product.name} imageUrl={product.imageUrl} />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{product.name}</p>
+                <p className="text-sm text-base-content/75">
+                  {product.isVisible ? product.unit : 'Hidden now, because it is not in the shop'}
+                </p>
+              </div>
+              <OrderButtons
+                name={product.name}
+                index={index}
+                count={products.length}
+                onMove={(from, to) => onChange(moveItem(products, from, to))}
+              />
+              <button
+                type="button"
+                aria-label={`Remove ${product.name}`}
+                className="btn btn-circle btn-ghost"
+                onClick={() => onChange(products.filter(({ id }) => id !== product.id))}
+              >
+                <Trash2 aria-hidden="true" className="size-5" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>No product is chosen, so the home page shows the newest ones.</p>
+      )}
+      {products.length < MAX_FEATURED ? (
+        <ProductSearch
+          chosenIds={products.map(({ id }) => id)}
+          onAdd={(product) => onChange([...products, product])}
+        />
+      ) : (
+        <p>These are {MAX_FEATURED} products, which is the limit.</p>
+      )}
+    </div>
+  );
+}

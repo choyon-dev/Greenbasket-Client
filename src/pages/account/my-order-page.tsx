@@ -85,6 +85,9 @@ export function MyOrderPage() {
             <RefundNotice payments={order.payments} />
             <PayNow order={order} />
             <Cancellation order={order} />
+            <Link to={`/account/orders/${order.id}/receipt`} className="link self-start">
+              Open receipt
+            </Link>
             <OrderItemsSection order={order} />
             <OrderDeliverySection order={order} />
             <OrderHistorySection history={order.statusHistory} />

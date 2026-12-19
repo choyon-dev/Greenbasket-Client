@@ -27,6 +27,10 @@ const adminProductSchema = z.object({
   unit: z.string(),
   regularPrice: z.number(),
   sellingPrice: z.number(),
+  /** What a customer pays now. Differs from the selling price before and after an offer. */
+  currentPrice: z.number(),
+  offerFrom: z.string().nullable(),
+  offerUntil: z.string().nullable(),
   discountPercent: z.number(),
   stock: z.number(),
   stockStatus: stockStatusSchema,
@@ -79,6 +83,30 @@ export function useSaveProduct<Body>(
         schema: adminProductSchema,
       }),
     onSuccess: onSaved,
+  });
+}
+
+export type BulkProductChange =
+  | { action: 'publish' | 'hide' | 'archive' | 'restore'; ids: string[] }
+  | { action: 'move'; ids: string[]; categoryId: string };
+
+export function useChangeProducts(onChanged: () => void) {
+  return useAdminMutation({
+    mutationFn: (body: BulkProductChange) =>
+      apiRequest('/admin/products/bulk', {
+        method: 'POST',
+        body,
+        schema: z.object({ changedCount: z.number() }),
+      }),
+    onSuccess: onChanged,
+  });
+}
+
+export function useDuplicateProduct(id: string, onCreated: (product: AdminProduct) => void) {
+  return useAdminMutation({
+    mutationFn: () =>
+      apiRequest(`/admin/products/${id}/duplicate`, { method: 'POST', schema: adminProductSchema }),
+    onSuccess: onCreated,
   });
 }
 

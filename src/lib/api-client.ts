@@ -65,10 +65,10 @@ function encodeBody(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
 }
 
 /** Sends a request and turns every failure into an `ApiError`. */
-async function send(
+async function request(
   path: `/${string}`,
   { method = 'GET', body, signal }: RequestOptions,
-): Promise<{ status: number; body: unknown }> {
+): Promise<Response> {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 
   let response: Response;
@@ -84,10 +84,8 @@ async function send(
     throw new ApiError(0, 'NETWORK_ERROR', 'We could not reach the store. Please try again.');
   }
 
-  const responseBody = await readJson(response);
-
   if (!response.ok) {
-    const parsed = errorBodySchema.safeParse(responseBody);
+    const parsed = errorBodySchema.safeParse(await readJson(response));
     if (parsed.success) {
       const { code, message, details } = parsed.data.error;
       throw new ApiError(response.status, code, message, details);
@@ -95,7 +93,27 @@ async function send(
     throw new ApiError(response.status, 'UNKNOWN_ERROR', 'Something went wrong. Please try again.');
   }
 
-  return { status: response.status, body: responseBody };
+  return response;
+}
+
+async function send(
+  path: `/${string}`,
+  options: RequestOptions,
+): Promise<{ status: number; body: unknown }> {
+  const response = await request(path, options);
+  return { status: response.status, body: await readJson(response) };
+}
+
+/** Lets the browser save the answer as a file. Uses the name that the server chose. */
+export async function apiDownload(path: `/${string}`, fallbackName: string): Promise<void> {
+  const response = await request(path, {});
+  const header = response.headers.get('Content-Disposition') ?? '';
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = /filename="?([^";]+)/.exec(header)?.[1] ?? fallbackName;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function parse<Data>(schema: z.ZodType<Data>, value: unknown, status: number): Data {

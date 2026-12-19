@@ -5,6 +5,8 @@ import { SearchInput } from '@/components/search-input';
 import { AdminOrderPanel } from '@/features/orders/admin-order-panel';
 import { useAdminOrders, useOrderCounts } from '@/features/orders/admin-orders-api';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/features/orders/order-status';
+import { ExportOrdersButton } from '@/features/orders/export-orders-button';
+import { useCan } from '@/features/session/permissions';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { OrderTable } from '@/features/orders/order-table';
 import { useUrlFilters } from '@/lib/use-url-filters';
@@ -18,10 +20,14 @@ export function OrdersPage() {
   const { filters, page, changeFilters } = url;
   const orders = useAdminOrders({ ...filters, status, page });
   const { data: counts } = useOrderCounts();
+  const can = useCan();
 
   return (
     <>
-      <PageHeader title="Orders" />
+      <PageHeader
+        title="Orders"
+        action={can('orders.export') && <ExportOrdersButton filters={{ ...filters, status }} />}
+      />
       {counts ? (
         <OrderStatusTiles counts={counts} current={status} />
       ) : (

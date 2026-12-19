@@ -34,6 +34,13 @@ const adminRoutes: RouteObject = {
   path: 'admin',
   element: <RequireRole role="admin" />,
   children: [
+    // Outside the layout, because it is made for paper.
+    withPermission('orders.view', [
+      {
+        path: 'orders/:orderId/receipt',
+        ...lazyPage(() => import('@/pages/receipt-pages'), 'AdminReceiptPage'),
+      },
+    ]),
     {
       ...lazyPage(() => import('@/layouts/admin-layout'), 'AdminLayout'),
       children: [
@@ -62,6 +69,48 @@ const adminRoutes: RouteObject = {
           {
             path: 'products/new',
             ...lazyPage(() => import('@/pages/admin/product-page'), 'NewProductPage'),
+          },
+        ]),
+        withPermission('content.edit', [
+          {
+            path: 'content',
+            ...lazyPage(() => import('@/pages/admin/home-content-page'), 'HomeContentPage'),
+          },
+          {
+            path: 'content/pages',
+            ...lazyPage(() => import('@/pages/admin/content-list-pages'), 'PagesPage'),
+          },
+          {
+            path: 'content/pages/new',
+            ...lazyPage(() => import('@/pages/admin/content-editor-pages'), 'NewPagePage'),
+          },
+          {
+            path: 'content/pages/:contentId',
+            ...lazyPage(() => import('@/pages/admin/content-editor-pages'), 'EditPagePage'),
+          },
+          {
+            path: 'content/posts',
+            ...lazyPage(() => import('@/pages/admin/content-list-pages'), 'PostsPage'),
+          },
+          {
+            path: 'content/posts/new',
+            ...lazyPage(() => import('@/pages/admin/content-editor-pages'), 'NewPostPage'),
+          },
+          {
+            path: 'content/posts/:contentId',
+            ...lazyPage(() => import('@/pages/admin/content-editor-pages'), 'EditPostPage'),
+          },
+        ]),
+        withPermission('reviews.moderate', [
+          {
+            path: 'reviews',
+            ...lazyPage(() => import('@/pages/admin/reviews-page'), 'ReviewsPage'),
+          },
+        ]),
+        withPermission('coupons.edit', [
+          {
+            path: 'coupons',
+            ...lazyPage(() => import('@/pages/admin/coupons-page'), 'CouponsPage'),
           },
         ]),
         withPermission('payments.view', [
@@ -135,6 +184,15 @@ export const routes: RouteObject[] = [
     HydrateFallback: PageLoader,
     children: [
       adminRoutes,
+      {
+        element: <RequireRole role="customer" />,
+        children: [
+          {
+            path: 'account/orders/:orderId/receipt',
+            ...lazyPage(() => import('@/pages/receipt-pages'), 'MyReceiptPage'),
+          },
+        ],
+      },
       {
         element: <AuthLayout />,
         children: [

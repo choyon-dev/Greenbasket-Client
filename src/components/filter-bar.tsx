@@ -5,7 +5,8 @@ interface FilterBarProps {
   /** True when a filter or the search is in use. */
   hasFilters: boolean;
   onClear: () => void;
-  children: ReactNode;
+  /** The filters. Left out for lists that have only a search. */
+  children?: ReactNode;
 }
 
 /** The search is always visible. On small screens the filters are folded away until needed. */
@@ -15,19 +16,23 @@ export function FilterBar({ search, hasFilters, onClear, children }: FilterBarPr
   return (
     <div role="search" className="flex flex-wrap items-center gap-3">
       {search}
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        className="btn w-full sm:hidden"
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        {isOpen ? 'Hide filters' : 'Show filters'}
-      </button>
-      <div
-        className={`${isOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-3 sm:flex sm:w-auto`}
-      >
-        {children}
-      </div>
+      {children && (
+        <>
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            className="btn w-full sm:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+          >
+            {isOpen ? 'Hide filters' : 'Show filters'}
+          </button>
+          <div
+            className={`${isOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-3 sm:flex sm:w-auto`}
+          >
+            {children}
+          </div>
+        </>
+      )}
       {hasFilters && (
         <button type="button" className="btn btn-ghost" onClick={onClear}>
           Clear filters

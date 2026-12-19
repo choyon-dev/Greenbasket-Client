@@ -19,6 +19,7 @@ const settingsSchema = z.object({
   deliveryAreas: z.array(z.string()),
   deliveryNote: z.string().nullable(),
   defaultLowStockThreshold: z.number(),
+  notificationEmail: z.string().nullable(),
   currency: z.string(),
 });
 

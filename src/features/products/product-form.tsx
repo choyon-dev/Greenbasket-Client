@@ -3,13 +3,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
-import {
-  FormField,
-  SelectField,
-  TakaField,
-  TextareaField,
-  ToggleField,
-} from '@/components/form-fields';
+import { FormField, SelectField, TakaField, ToggleField } from '@/components/form-fields';
+import { RichTextField } from '@/components/rich-text-field';
 import { useAdminCategories } from '@/features/categories/categories-api';
 import { useCan } from '@/features/session/permissions';
 import { showServerErrors } from '@/lib/server-errors';
@@ -37,6 +32,8 @@ const SERVER_FIELDS = [
   'categoryId',
   'regularPrice',
   'sellingPrice',
+  'offerFrom',
+  'offerUntil',
 ] as const;
 
 export function ProductForm({ product, onSaved }: ProductFormProps) {
@@ -76,11 +73,18 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
               <FormField label="Name" error={errors.name?.message} {...register('name')} />
             </div>
             <div className="sm:col-span-2">
-              <TextareaField
-                label="Description"
-                rows={5}
-                error={errors.description?.message}
-                {...register('description')}
+              <Controller
+                control={control}
+                name="description"
+                render={({ field }) => (
+                  <RichTextField
+                    label="Description"
+                    rows={5}
+                    error={errors.description?.message}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
               />
             </div>
             <SelectField
@@ -138,6 +142,20 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
               hint="A lower price shows the product as an offer."
               error={errors.sellingPrice?.message}
               {...register('sellingPrice')}
+            />
+            <FormField
+              type="date"
+              label="Offer starts (optional)"
+              hint="Before this day, customers pay the regular price."
+              error={errors.offerFrom?.message}
+              {...register('offerFrom')}
+            />
+            <FormField
+              type="date"
+              label="Last day of the offer (optional)"
+              hint="From the next day, customers pay the regular price again."
+              error={errors.offerUntil?.message}
+              {...register('offerUntil')}
             />
             {!product && can('stock.edit') && (
               <FormField

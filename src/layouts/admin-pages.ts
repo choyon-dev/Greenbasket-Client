@@ -1,6 +1,7 @@
 import {
   ChartColumn,
   CreditCard,
+  FileText,
   FolderTree,
   History,
   IdCard,
@@ -8,6 +9,8 @@ import {
   PlugZap,
   ReceiptText,
   Settings,
+  Star,
+  TicketPercent,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
@@ -26,6 +29,9 @@ export const ADMIN_PAGES: AdminPage[] = [
   { to: '/admin/orders', label: 'Orders', Icon: ReceiptText, permission: 'orders.view' },
   { to: '/admin/products', label: 'Products', Icon: Package, permission: 'catalogue.view' },
   { to: '/admin/categories', label: 'Categories', Icon: FolderTree, permission: 'catalogue.view' },
+  { to: '/admin/content', label: 'Content', Icon: FileText, permission: 'content.edit' },
+  { to: '/admin/reviews', label: 'Reviews', Icon: Star, permission: 'reviews.moderate' },
+  { to: '/admin/coupons', label: 'Coupons', Icon: TicketPercent, permission: 'coupons.edit' },
   { to: '/admin/payments', label: 'Payments', Icon: CreditCard, permission: 'payments.view' },
   { to: '/admin/customers', label: 'Customers', Icon: UsersRound, permission: 'customers.view' },
   { to: '/admin/staff', label: 'Staff', Icon: IdCard, permission: 'staff.manage' },

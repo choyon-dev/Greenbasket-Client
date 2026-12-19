@@ -4,16 +4,19 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { DataTable, ROW_ACTION_CLASSES } from '@/components/data-table';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorNotice } from '@/components/error-notice';
+import { OrderButtons } from '@/components/order-buttons';
 import { PageHeader } from '@/components/page-header';
 import { ProductThumbnail } from '@/components/product-thumbnail';
 import { ListSkeleton } from '@/components/skeletons';
 import {
   useAdminCategories,
+  useArrangeCategories,
   useDeleteCategory,
   type Category,
 } from '@/features/categories/categories-api';
 import { CategoryPanel } from '@/features/categories/category-panel';
 import { useCan } from '@/features/session/permissions';
+import { moveItem } from '@/lib/move-item';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
 const NEW = 'new';
@@ -68,6 +71,19 @@ export function CategoriesPage() {
       {isActive ? 'In the shop' : 'Hidden'}
     </span>
   );
+  const arrangement = useArrangeCategories();
+  const renderOrder = (category: Category) =>
+    categories && (
+      <OrderButtons
+        name={category.name}
+        index={categories.indexOf(category)}
+        count={categories.length}
+        isDisabled={arrangement.isPending}
+        onMove={(from, to) =>
+          arrangement.mutate(moveItem(categories, from, to).map(({ id }) => id))
+        }
+      />
+    );
   const renderDelete = (category: Category) => (
     <button
       type="button"
@@ -83,7 +99,11 @@ export function CategoriesPage() {
   return (
     <>
       <PageHeader title="Categories" action={newButton} />
-      <section aria-label="Category list" className="rounded-box bg-base-100 p-5 sm:p-6">
+      <section
+        aria-label="Category list"
+        className="flex flex-col gap-4 rounded-box bg-base-100 p-5 sm:p-6"
+      >
+        {arrangement.error && <ErrorNotice error={arrangement.error} />}
         {categories ? (
           categories.length > 0 ? (
             <DataTable
@@ -95,17 +115,25 @@ export function CategoriesPage() {
                 { title: 'Web address', render: ({ slug }) => slug },
                 { title: 'Visibility', render: renderVisibility },
                 ...(canEdit
-                  ? [{ title: 'Actions', align: 'right' as const, render: renderDelete }]
+                  ? [
+                      { title: 'Order', render: renderOrder },
+                      { title: 'Actions', align: 'right' as const, render: renderDelete },
+                    ]
                   : []),
               ]}
               renderCard={(category) => (
-                <div className="flex items-center justify-between gap-3">
-                  {renderName(category)}
-                  <div className="flex items-center gap-1">
+                <>
+                  <div className="flex items-center justify-between gap-3">
+                    {renderName(category)}
                     {renderVisibility(category)}
-                    {canEdit && renderDelete(category)}
                   </div>
-                </div>
+                  {canEdit && (
+                    <div className="flex justify-end">
+                      {renderOrder(category)}
+                      {renderDelete(category)}
+                    </div>
+                  )}
+                </>
               )}
             />
           ) : (
