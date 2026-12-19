@@ -43,7 +43,7 @@ export function KeyFigures({ summary }: { summary: AdminSummary }) {
       </Figure>
       <Figure label="Products on sale" value={formatNumber(activeProducts)} tint="bg-tint-peach">
         {lowStockProducts > 0 ? (
-          <Link to="/admin/products?stockStatus=low_stock" className="link font-medium">
+          <Link to="/admin/products?stockStatus=needs_restock" className="link font-medium">
             {formatNumber(lowStockProducts)} low or out of stock
           </Link>
         ) : (

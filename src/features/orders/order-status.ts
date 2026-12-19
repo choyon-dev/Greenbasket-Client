@@ -41,17 +41,13 @@ export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   sslcommerz: 'Online payment',
 };
 
-interface NextStep {
-  status: OrderStatus;
-  /** Says what the administrator does. */
-  action: string;
-}
-
-/** The normal way of an order. The server checks every change again. */
-export const NEXT_STEPS: Partial<Record<OrderStatus, NextStep>> = {
-  pending: { status: 'confirmed', action: 'Confirm order' },
-  confirmed: { status: 'processing', action: 'Start preparing' },
-  processing: { status: 'ready_for_delivery', action: 'Mark as packed' },
-  ready_for_delivery: { status: 'out_for_delivery', action: 'Hand to delivery' },
-  out_for_delivery: { status: 'delivered', action: 'Mark as delivered' },
+/** What the administrator does to bring an order into a status. The server decides when. */
+export const NEXT_STATUS_ACTIONS: Record<OrderStatus, string> = {
+  pending: 'Reopen order',
+  confirmed: 'Confirm order',
+  processing: 'Start preparing',
+  ready_for_delivery: 'Mark as packed',
+  out_for_delivery: 'Hand to delivery',
+  delivered: 'Mark as delivered',
+  cancelled: 'Cancel order',
 };

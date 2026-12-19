@@ -1,15 +1,22 @@
 import { Link } from 'react-router';
 import { formatNumber } from '@/lib/format';
-import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from './order-status';
+import type { OrderCounts } from './order-schemas';
+import { ORDER_STATUSES, ORDER_STATUS_LABELS } from './order-status';
 
 interface OrderStatusTilesProps {
-  counts: { total: number; byStatus: Record<OrderStatus, number> };
+  counts: OrderCounts;
   /** The status that the list shows now. Empty for all orders. */
   current?: string;
+  /** The list that a tile opens. */
+  listPath?: string;
 }
 
 /** Counts per status. Each one opens the list of those orders. */
-export function OrderStatusTiles({ counts, current }: OrderStatusTilesProps) {
+export function OrderStatusTiles({
+  counts,
+  current,
+  listPath = '/admin/orders',
+}: OrderStatusTilesProps) {
   const tiles = [
     { value: '', label: 'All orders', count: counts.total },
     ...ORDER_STATUSES.map((status) => ({
@@ -25,7 +32,7 @@ export function OrderStatusTiles({ counts, current }: OrderStatusTilesProps) {
         {tiles.map(({ value, label, count }) => (
           <li key={label}>
             <Link
-              to={value ? `/admin/orders?status=${value}` : '/admin/orders'}
+              to={value ? `${listPath}?status=${value}` : listPath}
               aria-current={current === value ? 'true' : undefined}
               className="flex h-full flex-col gap-1 bg-base-100 p-3 transition-colors hover:bg-tint-mint focus-visible:-outline-offset-2 aria-[current]:bg-primary aria-[current]:text-primary-content"
             >

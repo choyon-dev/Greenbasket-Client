@@ -1,70 +1,30 @@
-import { useSearchParams } from 'react-router';
-import { ErrorNotice } from '@/components/error-notice';
-import { Pagination } from '@/components/pagination';
-import { AdminOrderList } from '@/features/orders/admin-order-list';
+import { DataList } from '@/components/data-list';
+import { FilterBar, FilterSelect } from '@/components/filter-bar';
+import { PageHeader } from '@/components/page-header';
+import { SearchInput } from '@/components/search-input';
 import { AdminOrderPanel } from '@/features/orders/admin-order-panel';
-import { useAdminOrders, type AdminOrderFilters } from '@/features/orders/admin-orders-api';
-import { OrderFilterBar } from '@/features/orders/order-filter-bar';
+import { useAdminOrders } from '@/features/orders/admin-orders-api';
+import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/features/orders/order-status';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
+import { OrderTable } from '@/features/orders/order-table';
 import { useAdminSummary } from '@/features/overview/overview-api';
+import { useUrlFilters } from '@/lib/use-url-filters';
 
-const OPEN_ORDER_PARAM = 'order';
-
-/** The URL holds all filters and the open order, so refresh, back button and shared links work. */
-function useOrdersLocation() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const get = (name: string) => searchParams.get(name) ?? '';
-
-  const filters: AdminOrderFilters = {
-    page: Math.max(1, Number.parseInt(get('page'), 10) || 1),
-    search: get('search'),
-    status: get('status'),
-    paymentMethod: get('paymentMethod'),
-    paymentStatus: get('paymentStatus'),
-    from: get('from'),
-    to: get('to'),
-  };
-
-  function update(changes: Record<string, string | number | undefined>, replace: boolean) {
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        for (const [name, value] of Object.entries(changes)) {
-          if (value) next.set(name, String(value));
-          else next.delete(name);
-        }
-        return next;
-      },
-      { replace },
-    );
-  }
-
-  return {
-    filters,
-    openOrderId: searchParams.get(OPEN_ORDER_PARAM),
-    // Another filter starts again at the first page.
-    changeFilters: (changes: Partial<AdminOrderFilters>) =>
-      update({ ...changes, page: undefined }, true),
-    changePage: (page: number) => update({ page: page > 1 ? page : undefined }, false),
-    openOrder: (id: string) => update({ [OPEN_ORDER_PARAM]: id }, false),
-    closeOrder: () => update({ [OPEN_ORDER_PARAM]: undefined }, true),
-  };
-}
-
-const NO_FILTERS = { search: '', paymentMethod: '', paymentStatus: '', from: '', to: '' };
+/** `status` is chosen with the tiles, so it is not part of "Clear filters". */
+const FILTERS = ['search', 'paymentMethod', 'paymentStatus', 'from', 'to', 'customerId'] as const;
 
 export function OrdersPage() {
-  const { filters, openOrderId, changeFilters, changePage, openOrder, closeOrder } =
-    useOrdersLocation();
-  const { data, error, refetch, isPlaceholderData } = useAdminOrders(filters);
+  const url = useUrlFilters(FILTERS);
+  const { status } = useUrlFilters(['status'] as const).filters;
+  const { filters, page, changeFilters } = url;
+  const orders = useAdminOrders({ ...filters, status, page });
   const { data: summary } = useAdminSummary();
 
   return (
     <>
-      <title>Orders | GreenBasket</title>
-      <h1 className="text-3xl font-semibold">Orders</h1>
+      <PageHeader title="Orders" />
       {summary ? (
-        <OrderStatusTiles counts={summary.orders} current={filters.status} />
+        <OrderStatusTiles counts={summary.orders} current={status} />
       ) : (
         <div className="h-20 skeleton" />
       )}
@@ -73,44 +33,68 @@ export function OrdersPage() {
         aria-label="Order list"
         className="flex flex-col gap-6 rounded-box bg-base-100 p-5 sm:p-6"
       >
-        <OrderFilterBar
-          filters={filters}
-          onChange={changeFilters}
-          onClear={() => changeFilters(NO_FILTERS)}
-        />
+        <FilterBar
+          hasFilters={Object.values(filters).some(Boolean)}
+          onClear={url.clearFilters}
+          search={
+            <SearchInput
+              label="Search orders"
+              placeholder="Order number, name, phone or email"
+              value={filters.search}
+              onChange={(search) => changeFilters({ search })}
+            />
+          }
+        >
+          <FilterSelect
+            label="Payment method"
+            allLabel="All methods"
+            options={PAYMENT_METHOD_LABELS}
+            value={filters.paymentMethod}
+            onChange={(paymentMethod) => changeFilters({ paymentMethod })}
+          />
+          <FilterSelect
+            label="Payment status"
+            allLabel="Paid and unpaid"
+            options={PAYMENT_STATUS_LABELS}
+            value={filters.paymentStatus}
+            onChange={(paymentStatus) => changeFilters({ paymentStatus })}
+          />
+          <label className="input w-full sm:w-auto">
+            <span>From</span>
+            <input
+              type="date"
+              value={filters.from}
+              max={filters.to || undefined}
+              onChange={(event) => changeFilters({ from: event.target.value })}
+            />
+          </label>
+          <label className="input w-full sm:w-auto">
+            <span>To</span>
+            <input
+              type="date"
+              value={filters.to}
+              min={filters.from || undefined}
+              onChange={(event) => changeFilters({ to: event.target.value })}
+            />
+          </label>
+        </FilterBar>
+        {filters.customerId && <p>Showing the orders of one customer.</p>}
 
-        {data ? (
-          <div
-            aria-busy={isPlaceholderData}
-            className={`flex flex-col gap-6 ${isPlaceholderData ? 'opacity-60' : ''}`}
-          >
-            {data.items.length > 0 ? (
-              <AdminOrderList orders={data.items} onOpen={openOrder} />
-            ) : (
-              <div className="py-16 text-center">
-                <h2 className="text-lg font-semibold">No orders found</h2>
-                <p className="mt-1 text-base-content/75">
-                  Try another status or fewer filters. New orders appear here by themselves.
-                </p>
-              </div>
-            )}
-            <Pagination meta={data.meta} onPageChange={changePage} />
-          </div>
-        ) : error ? (
-          <ErrorNotice error={error} onRetry={() => void refetch()} />
-        ) : (
-          <div role="status" className="flex flex-col gap-3">
-            <span className="sr-only">Loading orders</span>
-            {[1, 2, 3, 4, 5].map((row) => (
-              <div key={row} className="h-14 skeleton" />
-            ))}
-          </div>
-        )}
+        <DataList
+          query={orders}
+          name="orders"
+          empty={{
+            title: 'No orders found',
+            description:
+              'Try another status or fewer filters. New orders appear here by themselves.',
+          }}
+          onPageChange={url.changePage}
+        >
+          {(items) => <OrderTable orders={items} onOpen={url.open} />}
+        </DataList>
       </section>
 
-      {openOrderId && (
-        <AdminOrderPanel key={openOrderId} orderId={openOrderId} onClose={closeOrder} />
-      )}
+      {url.openId && <AdminOrderPanel key={url.openId} orderId={url.openId} onClose={url.close} />}
     </>
   );
 }

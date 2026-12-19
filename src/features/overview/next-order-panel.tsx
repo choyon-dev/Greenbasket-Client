@@ -3,13 +3,13 @@ import { ErrorNotice } from '@/components/error-notice';
 import { useOrderAction } from '@/features/orders/admin-orders-api';
 import { OrderItemsPreview } from '@/features/orders/order-items-preview';
 import type { AdminOrderSummary } from '@/features/orders/order-schemas';
-import { NEXT_STEPS, ORDER_STATUS_LABELS } from '@/features/orders/order-status';
+import { NEXT_STATUS_ACTIONS, ORDER_STATUS_LABELS } from '@/features/orders/order-status';
 import { formatCount, formatDateTime, formatTaka } from '@/lib/format';
 import type { AdminSummary } from './overview-api';
 
 function NextOrder({ order, waitingCount }: { order: AdminOrderSummary; waitingCount: number }) {
   const action = useOrderAction(order.id);
-  const nextStep = NEXT_STEPS[order.status];
+  const { nextStatus } = order.actions;
 
   return (
     <>
@@ -37,18 +37,18 @@ function NextOrder({ order, waitingCount }: { order: AdminOrderSummary; waitingC
         </div>
       )}
       <div className="mt-auto flex flex-wrap gap-2">
-        {nextStep && (
+        {nextStatus && (
           <button
             type="button"
             className="btn border-0 bg-neutral-content text-neutral focus-visible:outline-leaf"
             disabled={action.isPending}
-            onClick={() => action.mutate({ type: 'advance', status: nextStep.status })}
+            onClick={() => action.mutate({ type: 'advance', status: nextStatus })}
           >
-            {action.isPending ? 'Saving…' : nextStep.action}
+            {action.isPending ? 'Saving…' : NEXT_STATUS_ACTIONS[nextStatus]}
           </button>
         )}
         <Link
-          to={`/admin/orders?order=${order.id}`}
+          to={`/admin/orders?open=${order.id}`}
           className="btn border-white/40 bg-transparent text-primary-content hover:bg-white/10 focus-visible:outline-leaf"
         >
           View order

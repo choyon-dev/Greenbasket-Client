@@ -36,8 +36,16 @@ export function SalesChart({ periods, measure, label }: SalesChartProps) {
     <>
       <div aria-hidden="true" className="h-56 w-full sm:h-64">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={periods} margin={{ top: 8, right: 0, bottom: 0, left: -12 }}>
-            <CartesianGrid vertical={false} stroke="#ffffff" strokeOpacity={0.14} />
+          <BarChart
+            accessibilityLayer={false}
+            data={periods}
+            margin={{ top: 8, right: 0, bottom: 0, left: -12 }}
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--color-neutral-content)"
+              strokeOpacity={0.16}
+            />
             <XAxis
               dataKey="period"
               tickFormatter={formatPeriod}
@@ -59,12 +67,12 @@ export function SalesChart({ periods, measure, label }: SalesChartProps) {
               content={({ active, payload }) => (
                 <ChartTooltip active={active} payload={payload} measure={measure} />
               )}
-              cursor={{ fill: '#ffffff', fillOpacity: 0.12 }}
+              cursor={{ fill: 'var(--color-neutral-content)', fillOpacity: 0.12 }}
             />
             <Bar
               dataKey={measure}
               fill="var(--color-leaf)"
-              activeBar={{ fill: '#ffffff' }}
+              activeBar={{ fill: 'var(--color-neutral-content)' }}
               radius={[4, 4, 0, 0]}
               maxBarSize={24}
             />

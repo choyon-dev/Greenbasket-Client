@@ -1,5 +1,6 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiPageRequest, apiRequest, toQueryString } from '@/lib/api-client';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/api-client';
+import { usePageData } from '@/lib/use-page-data';
 import { adminOrderDetailsSchema, adminOrderSummarySchema } from './order-schemas';
 import type { OrderStatus } from './order-status';
 
@@ -8,26 +9,12 @@ const PAGE_SIZE = 10;
 /** New orders appear without a reload while the page is visible. */
 export const REFRESH_INTERVAL_MS = 30_000;
 
-export interface AdminOrderFilters {
-  page: number;
-  search: string;
-  status: string;
-  paymentMethod: string;
-  paymentStatus: string;
-  from: string;
-  to: string;
-}
-
-export function useAdminOrders(filters: AdminOrderFilters) {
-  return useQuery({
-    queryKey: ['admin', 'orders', filters],
-    queryFn: ({ signal }) =>
-      apiPageRequest(`/admin/orders${toQueryString({ ...filters, limit: PAGE_SIZE })}`, {
-        schema: adminOrderSummarySchema,
-        signal,
-      }),
-    // Keeps the table in place while the next page loads.
-    placeholderData: keepPreviousData,
+export function useAdminOrders(filters: Record<string, string | number>) {
+  return usePageData({
+    queryKey: ['admin', 'orders'],
+    path: '/admin/orders',
+    schema: adminOrderSummarySchema,
+    params: { ...filters, limit: PAGE_SIZE },
     refetchInterval: REFRESH_INTERVAL_MS,
   });
 }

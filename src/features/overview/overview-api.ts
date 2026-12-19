@@ -1,8 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { REFRESH_INTERVAL_MS } from '@/features/orders/admin-orders-api';
-import { adminOrderSummarySchema } from '@/features/orders/order-schemas';
-import { orderStatusSchema } from '@/features/orders/order-status';
+import { adminOrderSummarySchema, orderCountsSchema } from '@/features/orders/order-schemas';
 import { apiRequest, toQueryString } from '@/lib/api-client';
 import { getDhakaDay } from '@/lib/format';
 
@@ -11,7 +10,7 @@ const summarySchema = z.object({
   activeProducts: z.number(),
   lowStockProducts: z.number(),
   categories: z.number(),
-  orders: z.object({ total: z.number(), byStatus: z.record(orderStatusSchema, z.number()) }),
+  orders: orderCountsSchema,
   sales: z.object({
     grossOrderValue: z.number(),
     collectedCod: z.number(),

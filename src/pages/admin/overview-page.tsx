@@ -1,6 +1,8 @@
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Card } from '@/components/card';
 import { ErrorNotice } from '@/components/error-notice';
-import { AdminOrderList } from '@/features/orders/admin-order-list';
+
+import { OrderTable } from '@/features/orders/order-table';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { KeyFigures } from '@/features/overview/key-figures';
 import { NextOrderPanel } from '@/features/overview/next-order-panel';
@@ -14,6 +16,7 @@ import { SalesPanel } from '@/features/overview/sales-panel';
 import { SegmentedControl } from '@/features/overview/segmented-control';
 import { TopProducts } from '@/features/overview/top-products';
 import { useCurrentUser } from '@/features/session/use-current-user';
+import { PageTitle } from '@/features/store/page-title';
 import { getDhakaHour } from '@/lib/format';
 
 const RANGE_OPTIONS = Object.entries(SALES_RANGES).map(([value, { label }]) => ({
@@ -33,28 +36,26 @@ function SummarySections({ summary }: { summary: AdminSummary }) {
       <KeyFigures summary={summary} />
       <OrderStatusTiles counts={summary.orders} />
       <div className="grid items-start gap-6 xl:grid-cols-3">
-        <section
-          aria-labelledby="recent-orders-title"
-          className="rounded-box bg-base-100 p-5 sm:p-6 xl:col-span-2"
-        >
-          <div className="mb-4 flex items-center justify-between gap-4">
-            <h2 id="recent-orders-title" className="text-lg font-semibold">
-              Recent orders
-            </h2>
-            <Link to="/admin/orders" className="link">
-              View all orders
-            </Link>
-          </div>
-          {summary.recentOrders.length === 0 ? (
-            <p className="text-base-content/75">No orders yet. The first one appears here.</p>
-          ) : (
-            <AdminOrderList
-              isCompact
-              orders={summary.recentOrders}
-              onOpen={(id) => void navigate(`/admin/orders?order=${id}`)}
-            />
-          )}
-        </section>
+        <div className="min-w-0 xl:col-span-2">
+          <Card
+            title="Recent orders"
+            action={
+              <Link to="/admin/orders" className="link">
+                View all orders
+              </Link>
+            }
+          >
+            {summary.recentOrders.length === 0 ? (
+              <p className="text-base-content/75">No orders yet. The first one appears here.</p>
+            ) : (
+              <OrderTable
+                isCompact
+                orders={summary.recentOrders}
+                onOpen={(id) => void navigate(`/admin/orders?open=${id}`)}
+              />
+            )}
+          </Card>
+        </div>
         <TopProducts products={summary.topProducts} />
       </div>
     </>
@@ -86,7 +87,7 @@ export function OverviewPage() {
 
   return (
     <>
-      <title>Overview | GreenBasket</title>
+      <PageTitle title="Overview" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="font-figure text-4xl sm:text-5xl">
           {getGreeting(getDhakaHour(new Date()))}
