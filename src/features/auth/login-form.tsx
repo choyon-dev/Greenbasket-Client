@@ -3,12 +3,13 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorNotice } from '@/components/error-notice';
-import { FormField } from '@/components/form-field';
+import { FormField } from '@/components/form-fields';
 import { authClient, throwAuthError } from '@/features/session/auth-client';
 import { currentUserQuery } from '@/features/session/use-current-user';
+import { emailSchema } from '@/lib/form-schemas';
 
 const loginSchema = z.object({
-  email: z.email('Enter a valid email address.'),
+  email: emailSchema,
   password: z.string().min(1, 'Enter your password.'),
 });
 

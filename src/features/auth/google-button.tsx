@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query';
 import { ErrorNotice } from '@/components/error-notice';
 import { authClient, throwAuthError } from '@/features/session/auth-client';
-import { useStoreFeatures } from '@/features/session/use-store-features';
+import { useStore } from '@/features/store/use-store';
 
 /** Leaves the site for Google and comes back to the login page, which then moves on. */
 export function GoogleButton() {
-  const { data: features } = useStoreFeatures();
+  const { data: store } = useStore();
   const signIn = useMutation({
     mutationFn: async () => {
       const { error } = await authClient.signIn.social({
@@ -17,7 +17,7 @@ export function GoogleButton() {
     },
   });
 
-  if (!features?.isGoogleSignInEnabled) return null;
+  if (!store?.isGoogleSignInEnabled) return null;
 
   return (
     <div className="flex flex-col gap-5">

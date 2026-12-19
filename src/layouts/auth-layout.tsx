@@ -14,7 +14,7 @@ import {
   Wheat,
 } from 'lucide-react';
 import { Link, Outlet } from 'react-router';
-import { Logo } from '@/components/logo';
+import { Logo } from '@/features/store/logo';
 
 const SHELVES = [
   [Carrot, Apple, Grape, Citrus],
@@ -45,9 +45,11 @@ export function AuthLayout() {
   return (
     <div className="grid min-h-dvh bg-base-100 text-base-content lg:grid-cols-2">
       <div className="flex flex-col px-6 py-8 sm:px-12">
-        <Link to="/" className="self-start text-primary">
-          <Logo />
-        </Link>
+        <header>
+          <Link to="/" className="text-primary">
+            <Logo />
+          </Link>
+        </header>
         <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
           <Outlet />
         </main>

@@ -1,3 +1,4 @@
+import { LANDING_PATHS } from './landing-path';
 import type { CurrentUser } from './use-current-user';
 
 export const RETURN_PARAM = 'returnTo';
@@ -19,5 +20,5 @@ export function getPathAfterLogin(
     const url = new URL(returnTo, origin);
     if (url.origin === origin) return url.pathname + url.search + url.hash;
   }
-  return role === 'admin' ? '/admin' : '/';
+  return LANDING_PATHS[role];
 }

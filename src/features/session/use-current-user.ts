@@ -2,12 +2,14 @@ import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { ApiError, apiRequest } from '@/lib/api-client';
 
-const currentUserSchema = z.object({
+export const currentUserSchema = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string(),
   role: z.enum(['customer', 'admin']),
+  phone: z.string().nullable(),
   photoUrl: z.string().nullable(),
+  address: z.object({ addressLine: z.string(), area: z.string(), city: z.string() }).nullable(),
 });
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;

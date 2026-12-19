@@ -1,24 +1,22 @@
-import { Navigate, useSearchParams } from 'react-router';
+import { Link, useLocation, useSearchParams } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { GoogleButton } from '@/features/auth/google-button';
 import { LoginForm } from '@/features/auth/login-form';
-import { getPathAfterLogin, RETURN_PARAM } from '@/features/session/return-path';
-import { useCurrentUser } from '@/features/session/use-current-user';
+import { RETURN_PARAM } from '@/features/session/return-path';
+import { AuthHeading } from '@/layouts/auth-heading';
 
 export function LoginPage() {
   const [searchParams] = useSearchParams();
-  const { data: user } = useCurrentUser();
-  const returnTo = searchParams.get(RETURN_PARAM);
-
-  if (user) return <Navigate to={getPathAfterLogin(returnTo, user.role)} replace />;
+  const { search } = useLocation();
 
   return (
     <>
-      <title>Sign in | GreenBasket</title>
-      <h1 className="text-3xl font-semibold">Sign in</h1>
-      <p className="mt-2 mb-8 text-base-content/75">
-        {returnTo ? 'Sign in to continue.' : 'Welcome back to GreenBasket.'}
-      </p>
+      <AuthHeading
+        title="Sign in"
+        description={
+          searchParams.has(RETURN_PARAM) ? 'Sign in to continue.' : 'Welcome back to the store.'
+        }
+      />
       <div className="flex flex-col gap-5">
         {searchParams.has('error') && (
           <ErrorNotice
@@ -26,7 +24,16 @@ export function LoginPage() {
           />
         )}
         <LoginForm />
+        <Link to="/forgot-password" className="link self-start">
+          Forgot password?
+        </Link>
         <GoogleButton />
+        <p>
+          New here?{' '}
+          <Link to={{ pathname: '/register', search }} className="link font-medium">
+            Create an account
+          </Link>
+        </p>
       </div>
     </>
   );
