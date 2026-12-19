@@ -13,7 +13,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
       </a>
       <ApiStatusBanner />
       <SiteHeader />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
         {children ?? <Outlet />}
       </main>
       <SiteFooter />

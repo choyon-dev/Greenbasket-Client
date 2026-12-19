@@ -2,16 +2,27 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from '@/lib/api-client';
 
-const featuresSchema = z.object({
+const storeSchema = z.object({
+  storeName: z.string(),
+  logoUrl: z.string().nullable(),
+  contact: z.object({
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    address: z.string().nullable(),
+  }),
+  businessHours: z.string().nullable(),
+  supportInfo: z.string().nullable(),
   isGoogleSignInEnabled: z.boolean(),
   isOnlinePaymentEnabled: z.boolean(),
 });
 
-/** Optional features depend on the keys that the server has. */
-export function useStoreFeatures() {
+export const STORE_QUERY_KEY = ['store'];
+
+/** Name, logo and contact come from the store settings, and optional features from the server keys. */
+export function useStore() {
   return useQuery({
-    queryKey: ['store-features'],
-    queryFn: ({ signal }) => apiRequest('/settings', { schema: featuresSchema, signal }),
-    staleTime: Infinity,
+    queryKey: STORE_QUERY_KEY,
+    queryFn: ({ signal }) => apiRequest('/settings', { schema: storeSchema, signal }),
+    staleTime: 5 * 60_000,
   });
 }

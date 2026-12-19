@@ -19,26 +19,28 @@ export function Pagination({ meta, onPageChange }: PaginationProps) {
       <p className="text-sm tabular-nums">
         {formatNumber(first)} to {formatNumber(last)} of {formatNumber(totalItems)}
       </p>
-      <div className="flex gap-2">
-        <button
-          type="button"
-          className="btn btn-sm"
-          disabled={page <= 1}
-          onClick={() => onPageChange(page - 1)}
-        >
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          Previous
-        </button>
-        <button
-          type="button"
-          className="btn btn-sm"
-          disabled={page >= totalPages}
-          onClick={() => onPageChange(page + 1)}
-        >
-          Next
-          <ChevronRight aria-hidden="true" className="size-4" />
-        </button>
-      </div>
+      {totalPages > 1 && (
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" />
+            Previous
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+          >
+            Next
+            <ChevronRight aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      )}
     </nav>
   );
 }

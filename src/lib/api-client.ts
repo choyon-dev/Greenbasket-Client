@@ -57,6 +57,13 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+/** Files travel as a form, for which the browser sets the header itself. Everything else is JSON. */
+function encodeBody(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
+  if (body === undefined) return {};
+  if (body instanceof FormData) return { body };
+  return { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) };
+}
+
 /** Sends a request and turns every failure into an `ApiError`. */
 async function send(
   path: `/${string}`,
@@ -68,8 +75,7 @@ async function send(
   try {
     response = await fetch(`${API_BASE}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...encodeBody(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
   } catch (error) {
@@ -107,6 +113,11 @@ export async function apiRequest<Data>(
 ): Promise<Data> {
   const { status, body } = await send(path, options);
   return parse(schema, successBodySchema.safeParse(body).data?.data, status);
+}
+
+/** For requests that are answered without content. */
+export async function apiCommand(path: `/${string}`, options: RequestOptions): Promise<void> {
+  await send(path, options);
 }
 
 export interface Page<Item> {
