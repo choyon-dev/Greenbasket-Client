@@ -6,6 +6,7 @@ import { SidePanel } from '@/components/side-panel';
 import { FormSkeleton } from '@/components/skeletons';
 import { OrderSection } from '@/features/orders/order-sections';
 import { OrderStatusLabel } from '@/features/orders/status-label';
+import { useCan } from '@/features/session/permissions';
 import { formatCount, formatDate, formatTaka } from '@/lib/format';
 import { useCustomer, useSetCustomerStatus, type CustomerDetails } from './customers-api';
 
@@ -54,6 +55,7 @@ function AccessSection({ customer }: { customer: CustomerDetails }) {
 }
 
 function CustomerContent({ customer }: { customer: CustomerDetails }) {
+  const can = useCan();
   const { address, phone, orders, recentOrders } = customer;
   return (
     <div className="flex flex-col gap-5">
@@ -111,7 +113,7 @@ function CustomerContent({ customer }: { customer: CustomerDetails }) {
           </>
         )}
       </OrderSection>
-      <AccessSection customer={customer} />
+      {can('customers.edit') && <AccessSection customer={customer} />}
     </div>
   );
 }

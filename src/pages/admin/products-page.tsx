@@ -14,6 +14,7 @@ import {
   useAdminProducts,
   type AdminProduct,
 } from '@/features/products/products-api';
+import { useCan } from '@/features/session/permissions';
 import { formatNumber } from '@/lib/format';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
@@ -25,7 +26,8 @@ export function ProductsPage() {
   const { data: categories = [] } = useAdminCategories();
   const categoryNames = Object.fromEntries(categories.map(({ id, name }) => [id, name]));
 
-  const newLink = (
+  const can = useCan();
+  const newLink = can('catalogue.edit') && (
     <Link to="/admin/products/new" className="btn btn-primary">
       <Plus aria-hidden="true" className="size-5" />
       New product

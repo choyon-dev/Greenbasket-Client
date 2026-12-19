@@ -7,6 +7,7 @@ import { ProductForm } from '@/features/products/product-form';
 import { VisibilityLabel } from '@/features/products/product-labels';
 import { useAdminProduct } from '@/features/products/products-api';
 import { StockCard } from '@/features/products/stock-card';
+import { useCan } from '@/features/session/permissions';
 
 export function NewProductPage() {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ export function NewProductPage() {
 export function ProductPage() {
   const { productId = '' } = useParams();
   const { data: product, error, refetch } = useAdminProduct(productId);
+  const can = useCan();
 
   if (!product) {
     return (
@@ -45,7 +47,7 @@ export function ProductPage() {
         <ProductForm key={product.id} product={product} />
         <div className="flex flex-col gap-6">
           <StockCard product={product} />
-          <ArchiveCard product={product} />
+          {can('catalogue.edit') && <ArchiveCard product={product} />}
         </div>
       </div>
     </>

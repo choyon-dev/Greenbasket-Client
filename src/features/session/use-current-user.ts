@@ -7,6 +7,8 @@ export const currentUserSchema = z.object({
   name: z.string(),
   email: z.string(),
   role: z.enum(['customer', 'admin']),
+  /** What a staff member may do. Empty for customers. */
+  permissions: z.array(z.string()),
   phone: z.string().nullable(),
   photoUrl: z.string().nullable(),
   address: z.object({ addressLine: z.string(), area: z.string(), city: z.string() }).nullable(),

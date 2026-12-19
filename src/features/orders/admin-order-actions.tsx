@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ErrorNotice } from '@/components/error-notice';
 import { CancelOrderForm } from './cancel-order-form';
+import { useCan } from '@/features/session/permissions';
 import { useOrderAction } from './admin-orders-api';
 import type { AdminOrderDetails } from './order-schemas';
 import { NEXT_STATUS_ACTIONS } from './order-status';
@@ -9,8 +10,14 @@ import { NEXT_STATUS_ACTIONS } from './order-status';
 export function AdminOrderActions({ order }: { order: AdminOrderDetails }) {
   const action = useOrderAction(order.id);
   const [isCancelling, setIsCancelling] = useState(false);
-  const { nextStatus, canCancel, canCollectCash } = order.actions;
-  const isWaitingForPayment = canCancel && !nextStatus;
+  const can = useCan();
+
+  // The server tells what the order allows, and the permissions tell what the person may do.
+  const { actions } = order;
+  const isWaitingForPayment = actions.canCancel && !actions.nextStatus;
+  const nextStatus = can('orders.advance') ? actions.nextStatus : null;
+  const canCancel = actions.canCancel && can('orders.cancel');
+  const canCollectCash = actions.canCollectCash && can('orders.collectCash');
 
   return (
     <div className="flex flex-col gap-3">

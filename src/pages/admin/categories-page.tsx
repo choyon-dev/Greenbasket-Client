@@ -13,6 +13,7 @@ import {
   type Category,
 } from '@/features/categories/categories-api';
 import { CategoryPanel } from '@/features/categories/category-panel';
+import { useCan } from '@/features/session/permissions';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
 const NEW = 'new';
@@ -40,7 +41,9 @@ export function CategoriesPage() {
   const [categoryToDelete, setCategoryToDelete] = useState<Category>();
   const openCategory = categories?.find(({ id }) => id === openId);
 
-  const newButton = (
+  const can = useCan();
+  const canEdit = can('catalogue.edit');
+  const newButton = canEdit && (
     <button type="button" className="btn btn-primary" onClick={() => open(NEW)}>
       <Plus aria-hidden="true" className="size-5" />
       New category
@@ -49,9 +52,13 @@ export function CategoriesPage() {
   const renderName = (category: Category) => (
     <div className="flex items-center gap-3">
       <ProductThumbnail name={category.name} imageUrl={category.imageUrl} />
-      <button type="button" className={ROW_ACTION_CLASSES} onClick={() => open(category.id)}>
-        {category.name}
-      </button>
+      {canEdit ? (
+        <button type="button" className={ROW_ACTION_CLASSES} onClick={() => open(category.id)}>
+          {category.name}
+        </button>
+      ) : (
+        <p className="font-semibold">{category.name}</p>
+      )}
     </div>
   );
   const renderVisibility = ({ isActive }: Category) => (
@@ -87,14 +94,16 @@ export function CategoriesPage() {
                 { title: 'Name', render: renderName },
                 { title: 'Web address', render: ({ slug }) => slug },
                 { title: 'Visibility', render: renderVisibility },
-                { title: 'Actions', align: 'right', render: renderDelete },
+                ...(canEdit
+                  ? [{ title: 'Actions', align: 'right' as const, render: renderDelete }]
+                  : []),
               ]}
               renderCard={(category) => (
                 <div className="flex items-center justify-between gap-3">
                   {renderName(category)}
                   <div className="flex items-center gap-1">
                     {renderVisibility(category)}
-                    {renderDelete(category)}
+                    {canEdit && renderDelete(category)}
                   </div>
                 </div>
               )}
@@ -113,7 +122,7 @@ export function CategoriesPage() {
         )}
       </section>
 
-      {(openId === NEW || openCategory) && (
+      {canEdit && (openId === NEW || openCategory) && (
         <CategoryPanel key={openId} category={openCategory} onClose={close} />
       )}
       {categoryToDelete && (

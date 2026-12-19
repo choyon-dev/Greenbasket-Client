@@ -11,6 +11,7 @@ import {
   ToggleField,
 } from '@/components/form-fields';
 import { useAdminCategories } from '@/features/categories/categories-api';
+import { useCan } from '@/features/session/permissions';
 import { showServerErrors } from '@/lib/server-errors';
 import {
   getFormDefaults,
@@ -39,6 +40,8 @@ const SERVER_FIELDS = [
 ] as const;
 
 export function ProductForm({ product, onSaved }: ProductFormProps) {
+  const can = useCan();
+  const canEdit = can('catalogue.edit');
   const { data: categories } = useAdminCategories();
   const { register, control, handleSubmit, reset, setError, formState } = useForm<
     ProductFormInput,
@@ -57,7 +60,6 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
   return (
     <form
       noValidate
-      className="flex flex-col gap-6"
       onSubmit={(event) =>
         void handleSubmit((values) =>
           save.mutate(toRequestBody(values, !product), {
@@ -66,125 +68,132 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
         )(event)
       }
     >
-      <Card title="Product">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <FormField label="Name" error={errors.name?.message} {...register('name')} />
-          </div>
-          <div className="sm:col-span-2">
-            <TextareaField
-              label="Description"
-              rows={5}
-              error={errors.description?.message}
-              {...register('description')}
-            />
-          </div>
-          <SelectField
-            // The options arrive later than the form, so the chosen value is applied again then.
-            key={categories ? 'loaded' : 'loading'}
-            label="Category"
-            error={errors.categoryId?.message}
-            {...register('categoryId')}
-          >
-            <option value="">Choose a category</option>
-            {categories?.map(({ id, name, isActive }) => (
-              <option key={id} value={id}>
-                {isActive ? name : `${name} (hidden)`}
-              </option>
-            ))}
-          </SelectField>
-          <FormField
-            label="Unit"
-            hint="What one piece in the cart is, for example 1 kg or 12 pieces."
-            error={errors.unit?.message}
-            {...register('unit')}
-          />
-          <FormField
-            label="SKU (optional)"
-            hint="Your own product number."
-            error={errors.sku?.message}
-            {...register('sku')}
-          />
-          <FormField
-            label="Web address"
-            hint={product ? 'Changing it breaks old links.' : 'Leave it empty to create it.'}
-            error={errors.slug?.message}
-            {...register('slug')}
-          />
-        </div>
-        {categories?.length === 0 && (
-          <p className="mt-4">
-            There is no category yet.{' '}
-            <Link to="/admin/categories?open=new" className="link">
-              Create one first
-            </Link>
-          </p>
-        )}
-      </Card>
-
-      <Card title="Price and stock">
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TakaField
-            label="Regular price"
-            error={errors.regularPrice?.message}
-            {...register('regularPrice')}
-          />
-          <TakaField
-            label="Selling price"
-            hint="A lower price shows the product as an offer."
-            error={errors.sellingPrice?.message}
-            {...register('sellingPrice')}
-          />
-          {!product && (
+      {/* People who may only look see the same page without working inputs. */}
+      <fieldset disabled={!canEdit} className="flex flex-col gap-6">
+        <Card title="Product">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <FormField label="Name" error={errors.name?.message} {...register('name')} />
+            </div>
+            <div className="sm:col-span-2">
+              <TextareaField
+                label="Description"
+                rows={5}
+                error={errors.description?.message}
+                {...register('description')}
+              />
+            </div>
+            <SelectField
+              // The options arrive later than the form, so the chosen value is applied again then.
+              key={categories ? 'loaded' : 'loading'}
+              label="Category"
+              error={errors.categoryId?.message}
+              {...register('categoryId')}
+            >
+              <option value="">Choose a category</option>
+              {categories?.map(({ id, name, isActive }) => (
+                <option key={id} value={id}>
+                  {isActive ? name : `${name} (hidden)`}
+                </option>
+              ))}
+            </SelectField>
             <FormField
-              label="Stock"
-              inputMode="numeric"
-              error={errors.stock?.message}
-              {...register('stock')}
+              label="Unit"
+              hint="What one piece in the cart is, for example 1 kg or 12 pieces."
+              error={errors.unit?.message}
+              {...register('unit')}
             />
+            <FormField
+              label="SKU (optional)"
+              hint="Your own product number."
+              error={errors.sku?.message}
+              {...register('sku')}
+            />
+            <FormField
+              label="Web address"
+              hint={product ? 'Changing it breaks old links.' : 'Leave it empty to create it.'}
+              error={errors.slug?.message}
+              {...register('slug')}
+            />
+          </div>
+          {categories?.length === 0 && (
+            <p className="mt-4">
+              There is no category yet.{' '}
+              <Link to="/admin/categories?open=new" className="link">
+                Create one first
+              </Link>
+            </p>
           )}
-          <FormField
-            label="Low stock from"
-            inputMode="numeric"
-            hint={product ? undefined : 'Leave it empty to use the value from the store settings.'}
-            error={errors.lowStockThreshold?.message}
-            {...register('lowStockThreshold')}
-          />
-        </div>
-      </Card>
+        </Card>
 
-      <Card title="Images" description="The first image is shown in lists.">
-        <Controller
-          control={control}
-          name="images"
-          render={({ field }) => (
-            <ProductImagesField images={field.value} onChange={field.onChange} />
-          )}
-        />
-      </Card>
+        <Card title="Price and stock">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <TakaField
+              label="Regular price"
+              error={errors.regularPrice?.message}
+              {...register('regularPrice')}
+            />
+            <TakaField
+              label="Selling price"
+              hint="A lower price shows the product as an offer."
+              error={errors.sellingPrice?.message}
+              {...register('sellingPrice')}
+            />
+            {!product && can('stock.edit') && (
+              <FormField
+                label="Stock"
+                inputMode="numeric"
+                error={errors.stock?.message}
+                {...register('stock')}
+              />
+            )}
+            <FormField
+              label="Low stock from"
+              inputMode="numeric"
+              hint={
+                product ? undefined : 'Leave it empty to use the value from the store settings.'
+              }
+              error={errors.lowStockThreshold?.message}
+              {...register('lowStockThreshold')}
+            />
+          </div>
+        </Card>
 
-      <Card title="Visibility">
-        <div className="flex flex-col gap-5">
-          <ToggleField
-            label="Published"
-            hint="Off means draft: only you can see the product."
-            {...register('isPublished')}
+        <Card title="Images" description="The first image is shown in lists.">
+          <Controller
+            control={control}
+            name="images"
+            render={({ field }) => (
+              <ProductImagesField images={field.value} onChange={field.onChange} />
+            )}
           />
-          <ToggleField
-            label="For sale"
-            hint="Switch this off to take a product out of the shop for a while."
-            {...register('isActive')}
-          />
-        </div>
-      </Card>
+        </Card>
 
-      <FormFooter
-        submitLabel={product ? 'Save product' : 'Create product'}
-        pendingLabel="Saving…"
-        isPending={save.isPending}
-        error={save.error}
-        successMessage={save.isSuccess && !isDirty && 'Product saved'}
-      />
+        <Card title="Visibility">
+          <div className="flex flex-col gap-5">
+            <ToggleField
+              label="Published"
+              hint="Off means draft: only you can see the product."
+              {...register('isPublished')}
+            />
+            <ToggleField
+              label="For sale"
+              hint="Switch this off to take a product out of the shop for a while."
+              {...register('isActive')}
+            />
+          </div>
+        </Card>
+
+        {canEdit && (
+          <FormFooter
+            submitLabel={product ? 'Save product' : 'Create product'}
+            pendingLabel="Saving…"
+            isPending={save.isPending}
+            error={save.error}
+            successMessage={save.isSuccess && !isDirty && 'Product saved'}
+          />
+        )}
+      </fieldset>
     </form>
   );
 }

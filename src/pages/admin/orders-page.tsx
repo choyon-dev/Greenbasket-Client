@@ -3,11 +3,10 @@ import { FilterBar, FilterSelect } from '@/components/filter-bar';
 import { PageHeader } from '@/components/page-header';
 import { SearchInput } from '@/components/search-input';
 import { AdminOrderPanel } from '@/features/orders/admin-order-panel';
-import { useAdminOrders } from '@/features/orders/admin-orders-api';
+import { useAdminOrders, useOrderCounts } from '@/features/orders/admin-orders-api';
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUS_LABELS } from '@/features/orders/order-status';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { OrderTable } from '@/features/orders/order-table';
-import { useAdminSummary } from '@/features/overview/overview-api';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
 /** `status` is chosen with the tiles, so it is not part of "Clear filters". */
@@ -18,13 +17,13 @@ export function OrdersPage() {
   const { status } = useUrlFilters(['status'] as const).filters;
   const { filters, page, changeFilters } = url;
   const orders = useAdminOrders({ ...filters, status, page });
-  const { data: summary } = useAdminSummary();
+  const { data: counts } = useOrderCounts();
 
   return (
     <>
       <PageHeader title="Orders" />
-      {summary ? (
-        <OrderStatusTiles counts={summary.orders} current={status} />
+      {counts ? (
+        <OrderStatusTiles counts={counts} current={status} />
       ) : (
         <div className="h-20 skeleton" />
       )}

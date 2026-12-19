@@ -12,6 +12,7 @@ import {
   type AdminPayment,
 } from '@/features/payments/payments-api';
 import { RefundDialog } from '@/features/payments/refund-dialog';
+import { useCan } from '@/features/session/permissions';
 import { formatDateTime, formatTaka } from '@/lib/format';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
@@ -20,6 +21,7 @@ const FILTERS = ['provider', 'status', 'refundStatus'] as const;
 export function PaymentsPage() {
   const { filters, page, changeFilters, clearFilters, changePage } = useUrlFilters(FILTERS);
   const payments = useAdminPayments({ ...filters, page });
+  const can = useCan();
   const [refundPayment, setRefundPayment] = useState<AdminPayment>();
 
   const renderTransaction = (payment: AdminPayment) => (
@@ -39,7 +41,7 @@ export function PaymentsPage() {
   );
   const renderActions = (payment: AdminPayment) => (
     <div className="flex flex-wrap items-center gap-3">
-      {payment.refundStatus === 'required' && (
+      {payment.refundStatus === 'required' && can('payments.refund') && (
         <button
           type="button"
           className="btn btn-primary btn-sm"

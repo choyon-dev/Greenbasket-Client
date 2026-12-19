@@ -1,7 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/api-client';
 import { usePageData } from '@/lib/use-page-data';
-import { adminOrderDetailsSchema, adminOrderSummarySchema } from './order-schemas';
+import {
+  adminOrderDetailsSchema,
+  adminOrderSummarySchema,
+  orderCountsSchema,
+} from './order-schemas';
 import type { OrderStatus } from './order-status';
 
 const PAGE_SIZE = 10;
@@ -15,6 +19,15 @@ export function useAdminOrders(filters: Record<string, string | number>) {
     path: '/admin/orders',
     schema: adminOrderSummarySchema,
     params: { ...filters, limit: PAGE_SIZE },
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+}
+
+export function useOrderCounts() {
+  return useQuery({
+    queryKey: ['admin', 'order-counts'],
+    queryFn: ({ signal }) =>
+      apiRequest('/admin/orders/counts', { schema: orderCountsSchema, signal }),
     refetchInterval: REFRESH_INTERVAL_MS,
   });
 }

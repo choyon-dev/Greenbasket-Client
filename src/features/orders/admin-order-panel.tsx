@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { SidePanel } from '@/components/side-panel';
 import { FormSkeleton } from '@/components/skeletons';
+import { useCan } from '@/features/session/permissions';
 import { AdminOrderActions } from './admin-order-actions';
 import { useAdminOrder } from './admin-orders-api';
 import type { AdminOrderDetails } from './order-schemas';
@@ -10,6 +11,7 @@ import { PAYMENT_METHOD_LABELS } from './order-status';
 import { OrderStatusLabel, PaymentStatusLabel } from './status-label';
 
 function OrderContent({ order }: { order: AdminOrderDetails }) {
+  const can = useCan();
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
@@ -21,9 +23,11 @@ function OrderContent({ order }: { order: AdminOrderDetails }) {
       {order.payments.some(({ refundStatus }) => refundStatus === 'required') && (
         <p className="rounded-field bg-tint-peach px-4 py-3">
           A refund is due for this order.{' '}
-          <Link to="/admin/payments?refundStatus=required" className="link">
-            Open refunds
-          </Link>
+          {can('payments.view') && (
+            <Link to="/admin/payments?refundStatus=required" className="link">
+              Open refunds
+            </Link>
+          )}
         </p>
       )}
       {order.payments.some(({ isHighRisk }) => isHighRisk) && order.status === 'pending' && (
@@ -37,9 +41,11 @@ function OrderContent({ order }: { order: AdminOrderDetails }) {
       <OrderItemsSection order={order} />
       <OrderDeliverySection order={order}>
         <p className="break-words">{order.customerEmail}</p>
-        <Link to={`/admin/customers?open=${order.customerId}`} className="link">
-          View customer
-        </Link>
+        {can('customers.view') && (
+          <Link to={`/admin/customers?open=${order.customerId}`} className="link">
+            View customer
+          </Link>
+        )}
       </OrderDeliverySection>
       <OrderHistorySection history={order.statusHistory} />
     </div>

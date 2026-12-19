@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
 import type { RouteObject } from 'react-router';
 import { PageLoader } from '@/components/page-loader';
+import type { Permission } from '@/features/session/permissions';
+import { RequirePermission } from '@/features/session/require-permission';
 import { RequireRole } from '@/features/session/require-role';
 import { SignedOutOnly } from '@/features/session/signed-out-only';
 import { AuthLayout } from '@/layouts/auth-layout';
@@ -23,6 +25,11 @@ function lazyPage<Module extends PageModule>(
   return { lazy: async () => ({ Component: (await load())[name] }) };
 }
 
+/** Groups pages that need the same permission. */
+function withPermission(permission: Permission, children: RouteObject[]): RouteObject {
+  return { element: <RequirePermission permission={permission} />, children };
+}
+
 const adminRoutes: RouteObject = {
   path: 'admin',
   element: <RequireRole role="admin" />,
@@ -30,40 +37,66 @@ const adminRoutes: RouteObject = {
     {
       ...lazyPage(() => import('@/layouts/admin-layout'), 'AdminLayout'),
       children: [
-        { index: true, ...lazyPage(() => import('@/pages/admin/overview-page'), 'OverviewPage') },
-        { path: 'orders', ...lazyPage(() => import('@/pages/admin/orders-page'), 'OrdersPage') },
         {
-          path: 'products',
-          ...lazyPage(() => import('@/pages/admin/products-page'), 'ProductsPage'),
+          index: true,
+          ...lazyPage(() => import('@/pages/admin/admin-home-page'), 'AdminHomePage'),
         },
-        {
-          path: 'products/new',
-          ...lazyPage(() => import('@/pages/admin/product-page'), 'NewProductPage'),
-        },
-        {
-          path: 'products/:productId',
-          ...lazyPage(() => import('@/pages/admin/product-page'), 'ProductPage'),
-        },
-        {
-          path: 'categories',
-          ...lazyPage(() => import('@/pages/admin/categories-page'), 'CategoriesPage'),
-        },
-        {
-          path: 'payments',
-          ...lazyPage(() => import('@/pages/admin/payments-page'), 'PaymentsPage'),
-        },
-        {
-          path: 'customers',
-          ...lazyPage(() => import('@/pages/admin/customers-page'), 'CustomersPage'),
-        },
-        {
-          path: 'settings',
-          ...lazyPage(() => import('@/pages/admin/settings-page'), 'SettingsPage'),
-        },
-        {
-          path: 'integrations',
-          ...lazyPage(() => import('@/pages/admin/integrations-page'), 'IntegrationsPage'),
-        },
+        withPermission('orders.view', [
+          { path: 'orders', ...lazyPage(() => import('@/pages/admin/orders-page'), 'OrdersPage') },
+        ]),
+        withPermission('catalogue.view', [
+          {
+            path: 'products',
+            ...lazyPage(() => import('@/pages/admin/products-page'), 'ProductsPage'),
+          },
+          {
+            path: 'products/:productId',
+            ...lazyPage(() => import('@/pages/admin/product-page'), 'ProductPage'),
+          },
+          {
+            path: 'categories',
+            ...lazyPage(() => import('@/pages/admin/categories-page'), 'CategoriesPage'),
+          },
+        ]),
+        withPermission('catalogue.edit', [
+          {
+            path: 'products/new',
+            ...lazyPage(() => import('@/pages/admin/product-page'), 'NewProductPage'),
+          },
+        ]),
+        withPermission('payments.view', [
+          {
+            path: 'payments',
+            ...lazyPage(() => import('@/pages/admin/payments-page'), 'PaymentsPage'),
+          },
+        ]),
+        withPermission('customers.view', [
+          {
+            path: 'customers',
+            ...lazyPage(() => import('@/pages/admin/customers-page'), 'CustomersPage'),
+          },
+        ]),
+        withPermission('staff.manage', [
+          { path: 'staff', ...lazyPage(() => import('@/pages/admin/staff-page'), 'StaffPage') },
+        ]),
+        withPermission('activity.view', [
+          {
+            path: 'activity',
+            ...lazyPage(() => import('@/pages/admin/activity-page'), 'ActivityPage'),
+          },
+        ]),
+        withPermission('settings.edit', [
+          {
+            path: 'settings',
+            ...lazyPage(() => import('@/pages/admin/settings-page'), 'SettingsPage'),
+          },
+        ]),
+        withPermission('integrations.edit', [
+          {
+            path: 'integrations',
+            ...lazyPage(() => import('@/pages/admin/integrations-page'), 'IntegrationsPage'),
+          },
+        ]),
         { path: 'profile', ...lazyPage(() => import('@/pages/profile-page'), 'ProfilePage') },
         { path: '*', element: <NotFoundPage /> },
       ],
@@ -114,6 +147,10 @@ export const routes: RouteObject[] = [
           },
           { path: 'forgot-password', element: <ForgotPasswordPage /> },
           { path: 'reset-password', element: <ResetPasswordPage /> },
+          {
+            path: 'staff-invitation',
+            ...lazyPage(() => import('@/pages/staff-invitation-page'), 'StaffInvitationPage'),
+          },
         ],
       },
       {
