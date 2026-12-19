@@ -1,7 +1,7 @@
 import { Menu } from 'lucide-react';
 import { useRef } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
-import { Logo } from '@/components/logo';
+import { Logo } from '@/features/store/logo';
 import { AdminNavigation } from './admin-navigation';
 
 export function AdminLayout() {

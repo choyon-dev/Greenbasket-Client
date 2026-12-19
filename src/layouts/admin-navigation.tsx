@@ -10,7 +10,7 @@ import {
   UsersRound,
 } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { Logo } from '@/components/logo';
+import { Logo } from '@/features/store/logo';
 import { useSignOut } from '@/features/session/use-sign-out';
 
 const links = [
