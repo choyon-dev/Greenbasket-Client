@@ -1,0 +1,106 @@
+import { ImagePlus } from 'lucide-react';
+import { useId, useState } from 'react';
+import { ErrorNotice } from '@/components/error-notice';
+import { httpsUrlSchema } from '@/lib/form-schemas';
+import { useImageUpload } from './use-image-upload';
+
+interface ImagePickerProps {
+  label: string;
+  onPick: (url: string) => void;
+}
+
+/** Adds an image from the computer, or one that is already online. */
+export function ImagePicker({ label, onPick }: ImagePickerProps) {
+  const upload = useImageUpload(onPick);
+  const fileId = useId();
+  const [address, setAddress] = useState('');
+  const [addressError, setAddressError] = useState<string>();
+
+  function addAddress() {
+    const result = httpsUrlSchema.safeParse(address.trim());
+    if (!result.success) {
+      setAddressError(result.error.issues[0]?.message);
+      return;
+    }
+    onPick(result.data);
+    setAddress('');
+    setAddressError(undefined);
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        id={fileId}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="peer sr-only"
+        disabled={upload.isPending}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          if (file) upload.mutate(file);
+          // Allows the same file to be chosen again after a failure.
+          event.target.value = '';
+        }}
+      />
+      <label
+        htmlFor={fileId}
+        className="flex cursor-pointer items-center justify-center gap-3 rounded-box border-2 border-dashed border-base-300 px-4 py-6 text-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:bg-base-200"
+      >
+        <ImagePlus aria-hidden="true" className="size-6 shrink-0" />
+        <span>
+          <span className="font-medium">{upload.isPending ? 'Uploading…' : label}</span>
+          <span className="block text-sm text-base-content/75">JPEG, PNG or WebP, up to 2 MB</span>
+        </span>
+      </label>
+      {upload.error && <ErrorNotice error={upload.error} />}
+
+      <div className="flex flex-col gap-1.5">
+        <div className="join w-full">
+          <input
+            type="url"
+            aria-label="Image address"
+            aria-invalid={addressError ? true : undefined}
+            placeholder="Or paste an image address"
+            className="input join-item w-full"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+          />
+          <button
+            type="button"
+            className="btn join-item"
+            disabled={address.trim() === ''}
+            onClick={addAddress}
+          >
+            Add
+          </button>
+        </div>
+        {addressError && <p className="text-sm font-medium text-error">{addressError}</p>}
+      </div>
+    </div>
+  );
+}
+
+interface SingleImageFieldProps {
+  label: string;
+  value: string | null;
+  onChange: (url: string | null) => void;
+}
+
+/** One optional image, such as a logo. */
+export function SingleImageField({ label, value, onChange }: SingleImageFieldProps) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 font-medium">{label}</legend>
+      {value ? (
+        <div className="flex items-center gap-4">
+          <img src={value} alt="" className="size-20 rounded-box bg-base-200 object-contain" />
+          <button type="button" className="btn" onClick={() => onChange(null)}>
+            Remove image
+          </button>
+        </div>
+      ) : (
+        <ImagePicker label="Choose an image" onPick={onChange} />
+      )}
+    </fieldset>
+  );
+}
