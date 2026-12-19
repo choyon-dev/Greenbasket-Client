@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { env } from './env';
+
+/**
+ * Same address as the shop, so the session cookie is first-party. Vite forwards these requests in
+ * development, and Vercel in production.
+ */
+const API_BASE = '/api';
 
 /** A sleeping free-tier server can need close to a minute to answer its first request. */
 const REQUEST_TIMEOUT_MS = 70_000;
@@ -54,7 +59,7 @@ export async function apiRequest<Data>(
 
   let response: Response;
   try {
-    response = await fetch(`${env.VITE_API_URL}${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
