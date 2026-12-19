@@ -1,12 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { ErrorNotice } from '@/components/error-notice';
 import { FormField } from '@/components/form-fields';
-import { authClient, throwAuthError } from '@/features/session/auth-client';
-import { currentUserQuery } from '@/features/session/use-current-user';
 import { emailSchema } from '@/lib/form-schemas';
+import { useSignIn } from './use-sign-in';
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -15,21 +13,13 @@ const loginSchema = z.object({
 
 type LoginValues = z.infer<typeof loginSchema>;
 
-/** The page moves on by itself as soon as the current user is known. */
 export function LoginForm() {
-  const queryClient = useQueryClient();
   const { register, handleSubmit, formState } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  const signIn = useMutation({
-    mutationFn: async (values: LoginValues) => {
-      const { error } = await authClient.signIn.email(values);
-      throwAuthError(error);
-      await queryClient.fetchQuery({ ...currentUserQuery, staleTime: 0 });
-    },
-  });
+  const signIn = useSignIn();
 
   return (
     <form
