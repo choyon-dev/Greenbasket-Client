@@ -41,7 +41,7 @@ function OrderContent({ order }: { order: AdminOrderDetails }) {
           View customer
         </Link>
       </OrderDeliverySection>
-      <OrderHistorySection order={order} />
+      <OrderHistorySection history={order.statusHistory} />
     </div>
   );
 }

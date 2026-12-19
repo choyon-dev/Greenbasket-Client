@@ -11,7 +11,7 @@ import {
   useAdminPayments,
   type AdminPayment,
 } from '@/features/payments/payments-api';
-import { RefundPanel } from '@/features/payments/refund-panel';
+import { RefundDialog } from '@/features/payments/refund-dialog';
 import { formatDateTime, formatTaka } from '@/lib/format';
 import { useUrlFilters } from '@/lib/use-url-filters';
 
@@ -45,7 +45,8 @@ export function PaymentsPage() {
           className="btn btn-primary btn-sm"
           onClick={() => setRefundPayment(payment)}
         >
-          Record refund
+          {/* A refund with a number is already on its way. Asking again only checks it. */}
+          {payment.refundReference ? 'Check refund' : 'Refund'}
         </button>
       )}
       <Link to={`/admin/orders?open=${payment.orderId}`} className="link whitespace-nowrap">
@@ -128,7 +129,7 @@ export function PaymentsPage() {
         </DataList>
       </section>
       {refundPayment && (
-        <RefundPanel payment={refundPayment} onClose={() => setRefundPayment(undefined)} />
+        <RefundDialog payment={refundPayment} onClose={() => setRefundPayment(undefined)} />
       )}
     </>
   );

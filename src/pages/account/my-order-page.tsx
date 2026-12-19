@@ -4,6 +4,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { PageHeader } from '@/components/page-header';
 import { FormSkeleton } from '@/components/skeletons';
 import { useCancelMyOrder, useMyOrder } from '@/features/account/account-api';
+import { PayNow } from '@/features/checkout/pay-now';
 import { CancelOrderForm } from '@/features/orders/cancel-order-form';
 import type { CustomerOrderDetails } from '@/features/orders/order-schemas';
 import {
@@ -82,10 +83,11 @@ export function MyOrderPage() {
               <span>{PAYMENT_METHOD_LABELS[order.paymentMethod]}</span>
             </div>
             <RefundNotice payments={order.payments} />
+            <PayNow order={order} />
             <Cancellation order={order} />
             <OrderItemsSection order={order} />
             <OrderDeliverySection order={order} />
-            <OrderHistorySection order={order} />
+            <OrderHistorySection history={order.statusHistory} />
           </div>
         ) : error ? (
           <ErrorNotice error={error} onRetry={() => void refetch()} />

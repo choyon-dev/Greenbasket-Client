@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ProductThumbnail } from '@/components/product-thumbnail';
 import { formatDateTime, formatTaka } from '@/lib/format';
 import type { OrderDetails } from './order-schemas';
-import { ORDER_STATUS_LABELS } from './order-status';
+import { ORDER_STATUS_LABELS, type OrderStatus } from './order-status';
 
 export function OrderSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -90,21 +90,39 @@ export function OrderDeliverySection({
   );
 }
 
-export function OrderHistorySection({ order }: { order: OrderDetails }) {
+interface HistoryEntry {
+  status: OrderStatus;
+  changedAt: string;
+  reason: string | null;
+  changedBy?: { name: string; role: 'customer' | 'admin' } | null;
+}
+
+function getAuthor({ changedBy }: HistoryEntry): string | null {
+  if (changedBy === undefined) return null;
+  if (changedBy === null) return 'Automatically';
+  return changedBy.role === 'customer' ? `${changedBy.name} (customer)` : changedBy.name;
+}
+
+/** Shows who made each change, where the server tells it. */
+export function OrderHistorySection({ history }: { history: HistoryEntry[] }) {
   return (
     <OrderSection title="History">
       <ol className="flex flex-col gap-3">
-        {order.statusHistory.map(({ status, changedAt, reason }) => (
-          <li key={changedAt + status}>
-            <p className="flex justify-between gap-4">
-              <span className="font-medium">{ORDER_STATUS_LABELS[status]}</span>
-              <time dateTime={changedAt} className="text-sm text-base-content/75">
-                {formatDateTime(changedAt)}
-              </time>
-            </p>
-            {reason && <p className="text-sm">{reason}</p>}
-          </li>
-        ))}
+        {history.map((entry) => {
+          const author = getAuthor(entry);
+          return (
+            <li key={entry.changedAt + entry.status}>
+              <p className="flex justify-between gap-4">
+                <span className="font-medium">{ORDER_STATUS_LABELS[entry.status]}</span>
+                <time dateTime={entry.changedAt} className="text-sm text-base-content/75">
+                  {formatDateTime(entry.changedAt)}
+                </time>
+              </p>
+              {author && <p className="text-sm text-base-content/75">{author}</p>}
+              {entry.reason && <p className="text-sm">{entry.reason}</p>}
+            </li>
+          );
+        })}
       </ol>
     </OrderSection>
   );

@@ -117,6 +117,15 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           accountRoutes,
+          {
+            element: <RequireRole role="customer" />,
+            children: [
+              {
+                path: 'payment/result/:orderId',
+                ...lazyPage(() => import('@/pages/payment-result-page'), 'PaymentResultPage'),
+              },
+            ],
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

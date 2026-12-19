@@ -11,6 +11,7 @@ export const orderSummarySchema = z.object({
   productCount: z.number(),
   previewItems: z.array(z.object({ name: z.string(), imageUrl: z.string().nullable() })),
   grandTotal: z.number(),
+  paymentExpiresAt: z.string().nullable(),
   createdAt: z.string(),
 });
 
@@ -30,6 +31,12 @@ export const adminOrderSummarySchema = orderSummarySchema.extend({
 const paymentSchema = z.object({
   id: z.string(),
   refundStatus: z.enum(['none', 'required', 'completed']),
+});
+
+const statusChangeSchema = z.object({
+  status: orderStatusSchema,
+  changedAt: z.string(),
+  reason: z.string().nullable(),
 });
 
 const orderDetailsSchema = orderSummarySchema.extend({
@@ -56,13 +63,12 @@ const orderDetailsSchema = orderSummarySchema.extend({
   productSavings: z.number(),
   discount: z.number(),
   deliveryCharge: z.number(),
-  statusHistory: z.array(
-    z.object({ status: orderStatusSchema, changedAt: z.string(), reason: z.string().nullable() }),
-  ),
+  statusHistory: z.array(statusChangeSchema),
 });
 
 export const customerOrderDetailsSchema = orderDetailsSchema.extend({
   canCustomerCancel: z.boolean(),
+  canPayOnline: z.boolean(),
   payments: z.array(paymentSchema),
 });
 
@@ -70,6 +76,12 @@ export const adminOrderDetailsSchema = orderDetailsSchema.extend({
   actions: adminActionsSchema,
   customerId: z.string(),
   customerEmail: z.string(),
+  /** Only the administrator sees who made a change. Null means the system. */
+  statusHistory: z.array(
+    statusChangeSchema.extend({
+      changedBy: z.object({ name: z.string(), role: z.enum(['customer', 'admin']) }).nullable(),
+    }),
+  ),
   payments: z.array(paymentSchema.extend({ isHighRisk: z.boolean() })),
 });
 

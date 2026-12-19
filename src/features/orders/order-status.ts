@@ -12,7 +12,7 @@ export const ORDER_STATUSES = [
 
 export const orderStatusSchema = z.enum(ORDER_STATUSES);
 export const paymentStatusSchema = z.enum(['unpaid', 'pending', 'paid', 'failed', 'refunded']);
-export const paymentMethodSchema = z.enum(['cod', 'sslcommerz']);
+export const paymentMethodSchema = z.enum(['cod', 'stripe']);
 
 export type OrderStatus = z.infer<typeof orderStatusSchema>;
 export type PaymentStatus = z.infer<typeof paymentStatusSchema>;
@@ -38,7 +38,7 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   cod: 'Cash on delivery',
-  sslcommerz: 'Online payment',
+  stripe: 'Online payment',
 };
 
 /** What the administrator does to bring an order into a status. The server decides when. */

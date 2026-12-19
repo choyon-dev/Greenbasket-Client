@@ -39,14 +39,14 @@ export function useAdminPayments(filters: Record<string, string | number>) {
   });
 }
 
-export function useRecordRefund(paymentId: string, onRecorded: () => void) {
+/** The server sends the money back through the payment provider. */
+export function useRefund(paymentId: string, onDone: () => void) {
   return useAdminMutation({
-    mutationFn: (body: { reference: string }) =>
+    mutationFn: () =>
       apiRequest(`/admin/payments/${paymentId}/refund`, {
         method: 'POST',
-        body,
         schema: adminPaymentSchema,
       }),
-    onSuccess: onRecorded,
+    onSuccess: onDone,
   });
 }
