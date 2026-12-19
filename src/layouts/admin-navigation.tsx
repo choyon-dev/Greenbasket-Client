@@ -4,6 +4,7 @@ import {
   FolderTree,
   LogOut,
   Package,
+  PlugZap,
   ReceiptText,
   Settings,
   UserRound,
@@ -21,6 +22,7 @@ const links = [
   { to: '/admin/payments', label: 'Payments', Icon: CreditCard },
   { to: '/admin/customers', label: 'Customers', Icon: UsersRound },
   { to: '/admin/settings', label: 'Store settings', Icon: Settings },
+  { to: '/admin/integrations', label: 'Integrations', Icon: PlugZap },
   { to: '/admin/profile', label: 'Profile', Icon: UserRound },
 ];
 

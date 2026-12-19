@@ -60,6 +60,10 @@ const adminRoutes: RouteObject = {
           path: 'settings',
           ...lazyPage(() => import('@/pages/admin/settings-page'), 'SettingsPage'),
         },
+        {
+          path: 'integrations',
+          ...lazyPage(() => import('@/pages/admin/integrations-page'), 'IntegrationsPage'),
+        },
         { path: 'profile', ...lazyPage(() => import('@/pages/profile-page'), 'ProfilePage') },
         { path: '*', element: <NotFoundPage /> },
       ],
