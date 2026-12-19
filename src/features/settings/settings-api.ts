@@ -1,0 +1,40 @@
+import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { apiRequest } from '@/lib/api-client';
+import { useAdminMutation } from '@/lib/use-admin-mutation';
+
+const settingsSchema = z.object({
+  storeName: z.string(),
+  logoUrl: z.string().nullable(),
+  contact: z.object({
+    email: z.string().nullable(),
+    phone: z.string().nullable(),
+    address: z.string().nullable(),
+  }),
+  businessHours: z.string().nullable(),
+  supportInfo: z.string().nullable(),
+  socialLinks: z.array(z.object({ label: z.string(), url: z.string() })),
+  deliveryCharge: z.number(),
+  freeDeliveryThreshold: z.number().nullable(),
+  deliveryAreas: z.array(z.string()),
+  deliveryNote: z.string().nullable(),
+  defaultLowStockThreshold: z.number(),
+  currency: z.string(),
+});
+
+export type StoreSettings = z.infer<typeof settingsSchema>;
+
+export function useAdminSettings() {
+  return useQuery({
+    queryKey: ['admin', 'settings'],
+    queryFn: ({ signal }) => apiRequest('/admin/settings', { schema: settingsSchema, signal }),
+  });
+}
+
+export function useSaveSettings(onSaved: (settings: StoreSettings) => void) {
+  return useAdminMutation({
+    mutationFn: (body: Partial<StoreSettings>) =>
+      apiRequest('/admin/settings', { method: 'PATCH', body, schema: settingsSchema }),
+    onSuccess: onSaved,
+  });
+}
