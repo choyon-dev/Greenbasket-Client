@@ -11,6 +11,15 @@ const REQUEST_TIMEOUT_MS = 70_000;
 
 const successBodySchema = z.object({ data: z.unknown() });
 
+const pageMetaSchema = z.object({
+  page: z.number(),
+  limit: z.number(),
+  totalItems: z.number(),
+  totalPages: z.number(),
+});
+
+export type PageMeta = z.infer<typeof pageMetaSchema>;
+
 const errorBodySchema = z.object({
   error: z.object({
     code: z.string(),
@@ -42,19 +51,17 @@ async function readJson(response: Response): Promise<unknown> {
   }
 }
 
-interface RequestOptions<Data> {
-  /** Describes the expected `data` value of the response. */
-  schema: z.ZodType<Data>;
+interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
 }
 
-/** Calls the API, checks the response shape and turns every failure into an `ApiError`. */
-export async function apiRequest<Data>(
+/** Sends a request and turns every failure into an `ApiError`. */
+async function send(
   path: `/${string}`,
-  { schema, method = 'GET', body, signal }: RequestOptions<Data>,
-): Promise<Data> {
+  { method = 'GET', body, signal }: RequestOptions,
+): Promise<{ status: number; body: unknown }> {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 
   let response: Response;
@@ -82,14 +89,44 @@ export async function apiRequest<Data>(
     throw new ApiError(response.status, 'UNKNOWN_ERROR', 'Something went wrong. Please try again.');
   }
 
-  const envelope = successBodySchema.safeParse(responseBody);
-  const parsed = schema.safeParse(envelope.data?.data);
+  return { status: response.status, body: responseBody };
+}
+
+function parse<Data>(schema: z.ZodType<Data>, value: unknown, status: number): Data {
+  const parsed = schema.safeParse(value);
   if (!parsed.success) {
-    throw new ApiError(
-      response.status,
-      'INVALID_RESPONSE',
-      'The store sent an unexpected response.',
-    );
+    throw new ApiError(status, 'INVALID_RESPONSE', 'The store sent an unexpected response.');
   }
   return parsed.data;
+}
+
+/** Requests one value. The schema describes the `data` part of the response. */
+export async function apiRequest<Data>(
+  path: `/${string}`,
+  { schema, ...options }: RequestOptions & { schema: z.ZodType<Data> },
+): Promise<Data> {
+  const { status, body } = await send(path, options);
+  return parse(schema, successBodySchema.safeParse(body).data?.data, status);
+}
+
+export interface Page<Item> {
+  items: Item[];
+  meta: PageMeta;
+}
+
+/** Requests one page of a list. The schema describes one item. */
+export async function apiPageRequest<Item>(
+  path: `/${string}`,
+  { schema, ...options }: RequestOptions & { schema: z.ZodType<Item> },
+): Promise<Page<Item>> {
+  const { status, body } = await send(path, options);
+  const page = parse(z.object({ data: z.array(schema), meta: pageMetaSchema }), body, status);
+  return { items: page.data, meta: page.meta };
+}
+
+/** Builds a query string and leaves out empty values. */
+export function toQueryString(params: Record<string, string | number | undefined>): string {
+  const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== '');
+  if (entries.length === 0) return '';
+  return `?${new URLSearchParams(entries.map(([key, value]) => [key, String(value)])).toString()}`;
 }

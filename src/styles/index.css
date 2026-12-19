@@ -11,9 +11,9 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #f1f6f1;
-  --color-base-300: #d7e2d9;
-  --color-base-content: #14261c;
+  --color-base-200: #ecf0ea;
+  --color-base-300: #d5ddd3;
+  --color-base-content: #12241a;
 
   --color-primary: #17633a;
   --color-primary-content: #ffffff;
@@ -21,8 +21,8 @@
   --color-secondary-content: #2b1d00;
   --color-accent: #b7321f;
   --color-accent-content: #ffffff;
-  --color-neutral: #14261c;
-  --color-neutral-content: #f1f6f1;
+  --color-neutral: #0d3b28;
+  --color-neutral-content: #e9f3ea;
 
   --color-info: #1d5f8a;
   --color-info-content: #ffffff;
@@ -34,8 +34,8 @@
   --color-error-content: #ffffff;
 
   --radius-selector: 0.5rem;
-  --radius-field: 0.5rem;
-  --radius-box: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
@@ -43,15 +43,30 @@
 
 @theme {
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque Variable', var(--font-sans);
+  /* Only for the greeting and key figures. */
+  --font-figure: 'Newsreader Variable', 'Figtree Variable', serif;
+
+  /* Soft fills for small cards and status labels. Text on them is always base-content. */
+  --color-tint-mint: #dcefdf;
+  --color-tint-butter: #f8ebc4;
+  --color-tint-peach: #fbe4d6;
+  --color-tint-plum: #f1e0ea;
+  --color-tint-sky: #dbeaf3;
+
+  /* Marks on the deep green panel. */
+  --color-leaf: #8fd3a0;
 }
 
 @layer base {
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
     text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
   }
 
   :focus-visible {
@@ -68,4 +83,13 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The one decorated surface of the dashboard: light falling on leaves. */
+@utility panel-leaves {
+  background-color: var(--color-neutral);
+  background-image:
+    radial-gradient(60% 90% at 85% 10%, #2f7a4b 0%, transparent 70%),
+    radial-gradient(50% 70% at 20% 100%, #14553a 0%, transparent 75%);
+  color: var(--color-neutral-content);
 }
