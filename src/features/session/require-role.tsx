@@ -1,7 +1,9 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { PageLoader } from '@/components/page-loader';
+import { ApiError } from '@/lib/api-client';
 import { ForbiddenPage } from '@/pages/forbidden-page';
+import { InactiveAccountPage } from '@/pages/inactive-account-page';
 import { getLoginPath } from './return-path';
 import { useCurrentUser, type CurrentUser } from './use-current-user';
 
@@ -14,6 +16,8 @@ export function RequireRole({ role }: { role: CurrentUser['role'] }) {
   const location = useLocation();
 
   if (isPending) return <PageLoader />;
+  if (error instanceof ApiError && error.code === 'ACCOUNT_INACTIVE')
+    return <InactiveAccountPage />;
   if (user === undefined) {
     return (
       <div className="mx-auto max-w-lg px-4 py-24">

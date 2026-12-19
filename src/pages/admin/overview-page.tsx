@@ -66,8 +66,8 @@ function SummarySkeleton() {
   return (
     <div role="status" className="flex flex-col gap-6">
       <span className="sr-only">Loading the overview</span>
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        {[1, 2, 3, 4].map((item) => (
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
+        {[1, 2, 3, 4, 5].map((item) => (
           <div key={item} className="h-32 skeleton" />
         ))}
       </div>

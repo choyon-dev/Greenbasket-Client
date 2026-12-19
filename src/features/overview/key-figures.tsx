@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { formatCount, formatNumber, formatTaka } from '@/lib/format';
+import { formatNumber, formatTaka } from '@/lib/format';
 import type { AdminSummary } from './overview-api';
 
 interface FigureProps {
@@ -25,7 +25,7 @@ export function KeyFigures({ summary }: { summary: AdminSummary }) {
   const { sales, customers, activeProducts, categories, lowStockProducts } = summary;
 
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-5">
       <Figure label="Cash received" value={formatTaka(sales.collectedCod)} tint="bg-tint-butter">
         Recorded for delivered orders
       </Figure>
@@ -47,8 +47,13 @@ export function KeyFigures({ summary }: { summary: AdminSummary }) {
             {formatNumber(lowStockProducts)} low or out of stock
           </Link>
         ) : (
-          `In ${formatCount(categories, 'category', 'categories')}, all in stock`
+          'All in stock'
         )}
+      </Figure>
+      <Figure label="Categories" value={formatNumber(categories)} tint="bg-tint-sky">
+        <Link to="/admin/categories" className="link font-medium">
+          Manage categories
+        </Link>
       </Figure>
     </dl>
   );
