@@ -1,7 +1,10 @@
 import { Link, NavLink } from 'react-router';
 import { Logo } from '@/components/logo';
 
-const links = [{ to: '/', label: 'Home' }];
+const links = [
+  { to: '/', label: 'Home' },
+  { to: '/login', label: 'Sign in' },
+];
 
 export function SiteHeader() {
   return (
