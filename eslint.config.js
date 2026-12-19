@@ -4,15 +4,19 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-export default defineConfig({ ignores: ['dist', 'coverage'] }, js.configs.recommended, {
-  files: ['**/*.{ts,tsx}'],
-  extends: [tseslint.configs.recommendedTypeChecked, reactHooks.configs.flat.recommended],
-  languageOptions: {
-    globals: globals.browser,
-    parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+export default defineConfig(
+  { ignores: ['dist', 'coverage', 'test-results', 'playwright-report'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [tseslint.configs.recommendedTypeChecked, reactHooks.configs.flat.recommended],
+    languageOptions: {
+      globals: globals.browser,
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: {
+      'no-console': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+    },
   },
-  rules: {
-    'no-console': 'error',
-    '@typescript-eslint/consistent-type-imports': 'error',
-  },
-});
+);
