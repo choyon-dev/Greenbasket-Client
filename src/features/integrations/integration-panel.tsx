@@ -4,6 +4,7 @@ import { FormField } from '@/components/form-fields';
 import { SidePanel } from '@/components/side-panel';
 import { ApiError } from '@/lib/api-client';
 import { formatCount } from '@/lib/format';
+import { ModelPicker } from './model-picker';
 import {
   useRemoveIntegration,
   useSaveIntegration,
@@ -23,8 +24,8 @@ function getFieldErrors(error: Error | null): Record<string, string> {
 }
 
 /** A secret is never shown again, so its input starts empty and keeps the old value. */
-function getStartValue({ isSecret, value }: IntegrationField): string {
-  return isSecret ? '' : (value ?? '');
+function getStartValue({ kind, value }: IntegrationField): string {
+  return kind === 'secret' ? '' : (value ?? '');
 }
 
 /** The fields come from the server, so that a new service needs no change here. */
@@ -61,27 +62,47 @@ export function IntegrationPanel({ integration, webhookUrl, onClose }: Integrati
           </a>
         </p>
 
-        {fields.map((field) => (
-          <FormField
-            key={field.name}
-            label={field.isRequired ? field.label : `${field.label} (optional)`}
-            type={field.isSecret ? 'password' : 'text'}
-            // Browsers must not offer to save a key as the password of this site.
-            autoComplete={field.isSecret ? 'new-password' : 'off'}
-            spellCheck={false}
-            placeholder={field.isSecret && field.value ? `Saved: ${field.value}` : undefined}
-            hint={
-              field.isSecret && field.value
-                ? `${field.hint} Leave it empty to keep the saved one.`
-                : field.hint
-            }
-            error={fieldErrors[`values.${field.name}`] ?? fieldErrors[field.name]}
-            value={values[field.name] ?? getStartValue(field)}
-            onChange={(event) =>
-              setValues((current) => ({ ...current, [field.name]: event.target.value }))
-            }
-          />
-        ))}
+        {fields.map((field) => {
+          const isSecret = field.kind === 'secret';
+          const common = {
+            label: field.isRequired ? field.label : `${field.label} (optional)`,
+            error: fieldErrors[`values.${field.name}`] ?? fieldErrors[field.name],
+            value: values[field.name] ?? getStartValue(field),
+          };
+          const change = (value: string) =>
+            setValues((current) => ({ ...current, [field.name]: value }));
+
+          if (field.kind === 'models') {
+            const keyField = fields.find(({ kind }) => kind === 'secret');
+            return (
+              <ModelPicker
+                key={field.name}
+                {...common}
+                hint={field.hint}
+                onChange={change}
+                enteredKey={(keyField && values[keyField.name]?.trim()) || undefined}
+                hasSavedKey={Boolean(keyField?.value)}
+              />
+            );
+          }
+          return (
+            <FormField
+              key={field.name}
+              {...common}
+              type={isSecret ? 'password' : 'text'}
+              // Browsers must not offer to save a key as the password of this site.
+              autoComplete={isSecret ? 'new-password' : 'off'}
+              spellCheck={false}
+              placeholder={isSecret && field.value ? `Saved: ${field.value}` : undefined}
+              hint={
+                isSecret && field.value
+                  ? `${field.hint} Leave it empty to keep the saved one.`
+                  : field.hint
+              }
+              onChange={(event) => change(event.target.value)}
+            />
+          );
+        })}
 
         {needsWebhook && (
           <p className="rounded-field bg-base-200 px-4 py-3">

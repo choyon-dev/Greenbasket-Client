@@ -39,7 +39,7 @@ export function IntegrationCard({ integration, canSave, onEdit }: IntegrationCar
             .map((field) => (
               <div key={field.name} className="flex flex-wrap justify-between gap-x-4">
                 <dt>{field.label}</dt>
-                <dd className="font-medium break-all">{field.value}</dd>
+                <dd className="font-medium break-all">{field.value?.replaceAll(',', ', ')}</dd>
               </div>
             ))}
         </dl>

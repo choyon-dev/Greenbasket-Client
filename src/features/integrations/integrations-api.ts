@@ -10,7 +10,7 @@ const fieldSchema = z.object({
   name: z.string(),
   label: z.string(),
   hint: z.string(),
-  isSecret: z.boolean(),
+  kind: z.enum(['text', 'secret', 'models']),
   isRequired: z.boolean(),
   /** For a secret only its last characters, for example ••••4f2a. */
   value: z.string().nullable(),
@@ -43,6 +43,14 @@ const changeSchema = z.object({
   createdAt: z.string(),
 });
 
+const modelSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  isFree: z.boolean(),
+  costPerThousandQuestions: z.number().nullable(),
+});
+
+export type SelectableModel = z.infer<typeof modelSchema>;
 export type Integration = z.infer<typeof integrationSchema>;
 export type IntegrationField = z.infer<typeof fieldSchema>;
 
@@ -89,6 +97,18 @@ export function useRemoveIntegration(name: string, onRemoved: () => void) {
         schema: integrationSchema,
       }),
     onSuccess: onRemoved,
+  });
+}
+
+/** Tests the key and loads all models that it can use. Without a key, the saved one is used. */
+export function useLoadModels() {
+  return useMutation({
+    mutationFn: (apiKey: string | undefined) =>
+      apiRequest('/admin/integrations/openrouter/models', {
+        method: 'POST',
+        body: { apiKey },
+        schema: z.object({ models: z.array(modelSchema), maxModels: z.number() }),
+      }),
   });
 }
 
