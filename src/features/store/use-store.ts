@@ -4,6 +4,7 @@ import { apiRequest } from '@/lib/api-client';
 
 const storeSchema = z.object({
   storeName: z.string(),
+  shortDescription: z.string().nullable(),
   logoUrl: z.string().nullable(),
   contact: z.object({
     email: z.string().nullable(),
@@ -12,8 +13,13 @@ const storeSchema = z.object({
   }),
   businessHours: z.string().nullable(),
   supportInfo: z.string().nullable(),
+  socialLinks: z.array(z.object({ label: z.string(), url: z.string() })),
+  deliveryCharge: z.number(),
+  freeDeliveryThreshold: z.number().nullable(),
   isGoogleSignInEnabled: z.boolean(),
   isOnlinePaymentEnabled: z.boolean(),
+  isAssistantEnabled: z.boolean(),
+  hasBlog: z.boolean(),
 });
 
 export const STORE_QUERY_KEY = ['store'];

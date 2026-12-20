@@ -1,0 +1,73 @@
+import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { apiRequest } from '@/lib/api-client';
+import { usePageData } from '@/lib/use-page-data';
+
+export const productSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string(),
+  categoryId: z.string(),
+  images: z.array(z.object({ url: z.string(), alt: z.string() })),
+  cutoutUrl: z.string().nullable(),
+  unit: z.string(),
+  regularPrice: z.number(),
+  /** What a customer pays now. */
+  sellingPrice: z.number(),
+  discountPercent: z.number(),
+  offerUntil: z.string().nullable(),
+  stock: z.number(),
+  stockStatus: z.enum(['in_stock', 'low_stock', 'out_of_stock']),
+  ratingAverage: z.number().nullable(),
+  ratingCount: z.number(),
+});
+
+export type Product = z.infer<typeof productSchema>;
+
+export const categorySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slug: z.string(),
+  description: z.string().nullable(),
+  imageUrl: z.string().nullable(),
+});
+
+export type Category = z.infer<typeof categorySchema>;
+
+const CATEGORIES_STALE_MS = 5 * 60_000;
+
+export function useCategories() {
+  return useQuery({
+    queryKey: ['catalogue', 'categories'],
+    queryFn: ({ signal }) => apiRequest('/categories', { schema: z.array(categorySchema), signal }),
+    staleTime: CATEGORIES_STALE_MS,
+  });
+}
+
+export interface ProductFilters {
+  search?: string;
+  category?: string;
+  page?: number;
+  limit?: number;
+}
+
+export function useProducts(filters: ProductFilters, { enabled = true } = {}) {
+  return usePageData({
+    queryKey: ['catalogue', 'products'],
+    path: '/products',
+    schema: productSchema,
+    params: { ...filters },
+    enabled,
+  });
+}
+
+export const getProductPath = (slug: string) => `/products/${slug}`;
+
+const productDetailsSchema = z.object({ product: productSchema });
+
+/** Also finds a product by its ID. */
+export async function fetchProduct(slugOrId: string): Promise<Product> {
+  const { product } = await apiRequest(`/products/${slugOrId}`, { schema: productDetailsSchema });
+  return product;
+}

@@ -5,7 +5,7 @@ import { useStore } from '@/features/store/use-store';
 export function Logo() {
   const { data: store } = useStore();
   return (
-    <span className="inline-flex min-h-7 items-center gap-2 text-xl font-bold">
+    <span className="inline-flex min-h-11 items-center gap-2 text-xl font-bold">
       {store?.logoUrl ? (
         <img src={store.logoUrl} alt="" className="size-7 rounded object-contain" />
       ) : (

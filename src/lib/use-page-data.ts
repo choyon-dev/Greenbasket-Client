@@ -9,6 +9,7 @@ interface PageDataOptions<Item> {
   schema: z.ZodType<Item>;
   params: Record<string, string | number | undefined>;
   refetchInterval?: number;
+  enabled?: boolean;
 }
 
 /** Loads one page of a list and keeps the old page in place while the next one loads. */
@@ -18,11 +19,13 @@ export function usePageData<Item>({
   schema,
   params,
   refetchInterval,
+  enabled,
 }: PageDataOptions<Item>) {
   return useQuery({
     queryKey: [...queryKey, params],
     queryFn: ({ signal }) => apiPageRequest(`${path}${toQueryString(params)}`, { schema, signal }),
     placeholderData: keepPreviousData,
     refetchInterval,
+    enabled,
   });
 }
