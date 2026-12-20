@@ -167,7 +167,8 @@ export function AisleScreen({ aisles }: { aisles: [Aisle, ...Aisle[]] }) {
   const found = aisles.findIndex(({ category }) => category.slug === params.get(AISLE_PARAM));
   const current = Math.max(0, found);
   const aisle = aisles[current] ?? aisles[0];
-  useGround(aisle.category.colour);
+  const areaRef = useRef<HTMLDivElement>(null);
+  useGround(aisle.category.colour, areaRef);
 
   function choose(index: number) {
     const slug = aisles[index]?.category.slug;
@@ -183,7 +184,10 @@ export function AisleScreen({ aisles }: { aisles: [Aisle, ...Aisle[]] }) {
   }
 
   return (
-    <div className="overflow-x-clip surface-aisle pb-12 transition-colors duration-500">
+    <div
+      ref={areaRef}
+      className="overflow-x-clip surface-aisle pb-12 transition-colors duration-500"
+    >
       <div aria-live="polite">
         <Stage aisle={aisle} roll={roll} />
       </div>

@@ -16,7 +16,7 @@ const SUGGESTION_COUNT = 5;
 const getSearchPath = (search: string) => `/shop${toQueryString({ search })}`;
 
 /** Suggests products while typing. They can go into the cart right here. */
-export function SearchBox() {
+export function SearchBox({ className }: { className: string }) {
   const navigate = useNavigate();
   const resultsId = useId();
   const [text, setText] = useState('');
@@ -35,7 +35,7 @@ export function SearchBox() {
   return (
     <form
       role="search"
-      className="relative min-w-0 max-sm:order-last max-sm:basis-full sm:flex-1 lg:max-w-md"
+      className={`relative min-w-0 lg:max-w-md ${className}`}
       onSubmit={(event) => {
         event.preventDefault();
         setIsOpen(false);
@@ -48,7 +48,7 @@ export function SearchBox() {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
       }}
     >
-      <label className="flex h-11 items-center gap-2.5 rounded-field bg-base-100 px-4 text-base-content border border-base-content/25 outline-[color:var(--aisle-ink,var(--color-base-content))] focus-within:outline-3 focus-within:outline-offset-2 lg:h-12">
+      <label className="flex h-11 items-center gap-2.5 rounded-field surface-aisle-chip px-4 transition-colors duration-500 outline-[color:var(--aisle-ink)] has-[input:focus]:outline-3 lg:h-12">
         <Search aria-hidden="true" className="size-5 shrink-0" />
         <span className="sr-only">Search products</span>
         <input
@@ -57,7 +57,7 @@ export function SearchBox() {
           autoComplete="off"
           placeholder="Search products"
           aria-controls={resultsId}
-          className="h-full min-w-0 flex-1 outline-none placeholder:text-base-content/75"
+          className="h-full min-w-0 flex-1 clear-button-ink outline-none placeholder:text-current/85"
           value={text}
           onFocus={() => setIsOpen(true)}
           onChange={(event) => {
@@ -75,7 +75,7 @@ export function SearchBox() {
         hidden={!showsResults}
         // Keeps the focus inside, so that a tap between two results does not close the list.
         tabIndex={-1}
-        className="absolute inset-x-0 top-full z-40 mt-2 rounded-box lg:right-auto lg:w-full lg:min-w-96 bg-base-100 p-2 text-base-content shadow-xl outline-none [&_:focus-visible]:outline-primary"
+        className="absolute inset-x-0 top-full z-40 mt-3 max-h-[calc(100dvh-13rem)] overflow-y-auto overscroll-contain rounded-box lg:right-auto lg:max-h-[calc(100dvh-7rem)] lg:w-full lg:min-w-96 bg-base-100 p-2 text-base-content shadow-xl outline-none [&_:focus-visible]:outline-primary"
       >
         {error && <p className="p-3">{error.message}</p>}
         {data?.items.length === 0 && (

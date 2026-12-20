@@ -17,7 +17,7 @@ export function AccountMenu() {
     <MenuButton
       label={user ? `Account of ${user.name}` : 'Sign in or register'}
       icon={<UserRound aria-hidden="true" className="size-6" />}
-      buttonClassName="grid size-11 cursor-pointer place-items-center rounded-field transition-colors hover:bg-current/10"
+      buttonClassName="grid size-11 cursor-pointer place-items-center rounded-field surface-aisle-chip transition-colors duration-500 hover:bg-current/20 lg:size-12"
     >
       {(close) => (
         <ul>

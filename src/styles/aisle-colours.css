@@ -63,6 +63,13 @@
   --aisle-ink: #ffffff;
 }
 
+/* Back to white inside of an aisle, for a header that has left the coloured part of the page. */
+:where([data-aisle='none']) {
+  --aisle-ground: var(--color-base-100);
+  --aisle-ink: var(--color-base-content);
+  --aisle-chip: var(--color-base-200);
+}
+
 /* Without data-aisle above it, this is a plain white area. */
 @utility surface-aisle {
   background-color: var(--aisle-ground, var(--color-base-100));
@@ -75,5 +82,5 @@
 
 /* A quiet area on the ground. Black keeps white and dark text equally easy to read. */
 @utility surface-aisle-chip {
-  background-color: color-mix(in srgb, var(--aisle-ground) 86%, black);
+  background-color: var(--aisle-chip, color-mix(in srgb, var(--aisle-ground) 86%, black));
 }

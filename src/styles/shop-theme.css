@@ -43,6 +43,39 @@
   min-height: 2.75rem;
 }
 
+/*
+ * The header always takes this much room in the page, whatever size it has at the moment. So the
+ * page never jumps when the header changes. A phone has a second row for the search.
+ */
+[data-theme='greenbasket-shop'] {
+  --header-height: 6.75rem;
+
+  @variant sm {
+    --header-height: 3.75rem;
+  }
+  @variant lg {
+    --header-height: 5rem;
+  }
+}
+
+/* What gets the focus, or is the target of a link, must not end up behind the header. */
+html:has([data-theme='greenbasket-shop']) {
+  scroll-padding-top: 5rem;
+}
+
+/* The browser draws its own blue cross into a search field. This one has the colour of the text. */
+@utility clear-button-ink {
+  &::-webkit-search-cancel-button {
+    appearance: none;
+    cursor: pointer;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+}
+
 /* A horizontal row that people swipe. Its children decide their own width. */
 @utility swipe-row {
   display: flex;
