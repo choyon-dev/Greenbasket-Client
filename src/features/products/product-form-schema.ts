@@ -28,6 +28,7 @@ export const productFormSchema = z
     stock: wholeNumberSchema,
     lowStockThreshold: emptyToNull(wholeNumberSchema),
     images: z.array(z.object({ url: z.string(), alt: z.string().trim().max(150) })),
+    cutoutUrl: z.string().nullable(),
     isPublished: z.boolean(),
     isActive: z.boolean(),
   })
@@ -58,6 +59,7 @@ export function getFormDefaults(product?: AdminProduct): ProductFormInput {
     stock: '0',
     lowStockThreshold: product ? String(product.lowStockThreshold) : '',
     images: product?.images ?? [],
+    cutoutUrl: product?.cutoutUrl ?? null,
     isPublished: product?.isPublished ?? false,
     isActive: product?.isActive ?? true,
   };

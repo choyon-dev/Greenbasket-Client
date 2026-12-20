@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import type { HomeContent, HomeContentInput } from './home-content-api';
+import {
+  sectionKeySchema,
+  type ChosenProduct,
+  type HomeContent,
+  type HomeContentInput,
+} from './home-content-api';
 
 const headingSchema = z.string().trim().min(2, 'Enter at least 2 characters.').max(80);
 
@@ -9,6 +14,30 @@ const textItemsSchema = z.array(
     text: z.string().trim().min(2, 'Enter at least 2 characters.').max(200),
   }),
 );
+
+const chosenProductsSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    unit: z.string(),
+    imageUrl: z.string().nullable(),
+    isVisible: z.boolean(),
+  }),
+);
+
+/** One question per line. Empty lines do not count. */
+const questionsSchema = z
+  .array(z.string())
+  .transform((lines) => lines.map((line) => line.trim()).filter(Boolean))
+  .refine((questions) => questions.length >= 2 && questions.length <= 6, {
+    message: 'Write 2 to 6 questions.',
+  })
+  .refine((questions) => questions.every(({ length }) => length >= 2 && length <= 120), {
+    message: 'Every question needs 2 to 120 characters.',
+  })
+  .refine((questions) => new Set(questions).size === questions.length, {
+    message: 'Write every question only once.',
+  });
 
 export const homeFormSchema = z.object({
   heroSlides: z.array(
@@ -27,26 +56,30 @@ export const homeFormSchema = z.object({
   ),
   sections: z.array(
     z.object({
-      key: z.enum(['categories', 'featured', 'offers', 'order_steps', 'benefits']),
+      key: sectionKeySchema,
       heading: headingSchema,
       isVisible: z.boolean(),
     }),
   ),
-  featuredProducts: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      unit: z.string(),
-      imageUrl: z.string().nullable(),
-      isVisible: z.boolean(),
-    }),
-  ),
+  bagProducts: chosenProductsSchema,
+  featuredProducts: chosenProductsSchema,
   benefits: textItemsSchema,
   orderSteps: textItemsSchema,
+  assistantQuestions: questionsSchema,
 });
 
 export type HomeFormValues = HomeContent;
 
-export function toHomeInput({ featuredProducts, ...content }: HomeFormValues): HomeContentInput {
-  return { ...content, featuredProductIds: featuredProducts.map(({ id }) => id) };
+const getIds = (products: ChosenProduct[]) => products.map(({ id }) => id);
+
+export function toHomeInput({
+  bagProducts,
+  featuredProducts,
+  ...content
+}: HomeFormValues): HomeContentInput {
+  return {
+    ...content,
+    bagProductIds: getIds(bagProducts),
+    featuredProductIds: getIds(featuredProducts),
+  };
 }

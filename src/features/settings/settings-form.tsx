@@ -23,6 +23,7 @@ const optionalText = (max: number) => emptyToNull(z.string().max(max));
 
 const settingsFormSchema = z.object({
   storeName: nameSchema,
+  shortDescription: optionalText(200),
   logoUrl: z.string().nullable(),
   contact: z.object({
     email: emptyToNull(emailSchema),
@@ -58,6 +59,7 @@ function getDefaults(settings: StoreSettings): FormInput {
   const { contact } = settings;
   return {
     storeName: settings.storeName,
+    shortDescription: settings.shortDescription ?? '',
     logoUrl: settings.logoUrl,
     contact: {
       email: contact.email ?? '',
@@ -98,6 +100,12 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             label="Store name"
             error={errors.storeName?.message}
             {...register('storeName')}
+          />
+          <FormField
+            label="Short description"
+            hint="One sentence for the foot of the page and for search engines."
+            error={errors.shortDescription?.message}
+            {...register('shortDescription')}
           />
           <Controller
             control={control}

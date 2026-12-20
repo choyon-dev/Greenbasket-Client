@@ -5,6 +5,7 @@ import { useAdminMutation } from '@/lib/use-admin-mutation';
 
 const settingsSchema = z.object({
   storeName: z.string(),
+  shortDescription: z.string().nullable(),
   logoUrl: z.string().nullable(),
   contact: z.object({
     email: z.string().nullable(),

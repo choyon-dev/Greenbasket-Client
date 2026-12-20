@@ -5,19 +5,11 @@ import { ProductThumbnail } from '@/components/product-thumbnail';
 import { SearchInput } from '@/components/search-input';
 import { useAdminProducts, type AdminProduct } from '@/features/products/products-api';
 import { moveItem } from '@/lib/move-item';
-import type { FeaturedProduct } from './home-content-api';
+import type { ChosenProduct } from './home-content-api';
 
-const MAX_FEATURED = 12;
 const RESULT_COUNT = 5;
 
-function toFeatured({
-  id,
-  name,
-  unit,
-  images,
-  isPublished,
-  isActive,
-}: AdminProduct): FeaturedProduct {
+function toChosen({ id, name, unit, images, isPublished, isActive }: AdminProduct): ChosenProduct {
   // The server answers with the exact state after saving. It also knows hidden categories.
   return {
     id,
@@ -29,11 +21,13 @@ function toFeatured({
 }
 
 function ProductSearch({
+  label,
   chosenIds,
   onAdd,
 }: {
+  label: string;
   chosenIds: string[];
-  onAdd: (product: FeaturedProduct) => void;
+  onAdd: (product: ChosenProduct) => void;
 }) {
   const [search, setSearch] = useState('');
   const { data } = useAdminProducts({ search });
@@ -42,12 +36,7 @@ function ProductSearch({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex">
-        <SearchInput
-          label="Search a product to add"
-          placeholder="Search a product to add"
-          value={search}
-          onChange={setSearch}
-        />
+        <SearchInput label={label} placeholder={label} value={search} onChange={setSearch} />
       </div>
       {search && results && (
         <ul aria-label="Found products" className="flex flex-col gap-2">
@@ -62,7 +51,7 @@ function ProductSearch({
                 type="button"
                 aria-label={`Add ${product.name}`}
                 className="btn btn-sm"
-                onClick={() => onAdd(toFeatured(product))}
+                onClick={() => onAdd(toChosen(product))}
               >
                 Add
               </button>
@@ -74,16 +63,29 @@ function ProductSearch({
   );
 }
 
-interface FeaturedProductsFieldProps {
-  products: FeaturedProduct[];
-  onChange: (products: FeaturedProduct[]) => void;
+interface ChosenProductsFieldProps {
+  /** Names the list, for example "Featured products". */
+  label: string;
+  searchLabel: string;
+  max: number;
+  /** Says what visitors see when nothing is chosen. */
+  emptyText: string;
+  products: ChosenProduct[];
+  onChange: (products: ChosenProduct[]) => void;
 }
 
-export function FeaturedProductsField({ products, onChange }: FeaturedProductsFieldProps) {
+export function ChosenProductsField({
+  label,
+  searchLabel,
+  max,
+  emptyText,
+  products,
+  onChange,
+}: ChosenProductsFieldProps) {
   return (
     <div className="flex flex-col gap-5">
       {products.length > 0 ? (
-        <ol aria-label="Featured products" className="flex flex-col">
+        <ol aria-label={label} className="flex flex-col">
           {products.map((product, index) => (
             <li
               key={product.id}
@@ -114,15 +116,16 @@ export function FeaturedProductsField({ products, onChange }: FeaturedProductsFi
           ))}
         </ol>
       ) : (
-        <p>No product is chosen, so the home page shows the newest ones.</p>
+        <p>{emptyText}</p>
       )}
-      {products.length < MAX_FEATURED ? (
+      {products.length < max ? (
         <ProductSearch
+          label={searchLabel}
           chosenIds={products.map(({ id }) => id)}
           onAdd={(product) => onChange([...products, product])}
         />
       ) : (
-        <p>These are {MAX_FEATURED} products, which is the limit.</p>
+        <p>These are {max} products, which is the limit.</p>
       )}
     </div>
   );

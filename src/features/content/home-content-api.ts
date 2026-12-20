@@ -12,12 +12,19 @@ export const heroSlideSchema = z.object({
   link: z.string(),
 });
 
-const sectionKeySchema = z.enum(['categories', 'featured', 'offers', 'order_steps', 'benefits']);
+export const sectionKeySchema = z.enum([
+  'categories',
+  'featured',
+  'offers',
+  'order_steps',
+  'benefits',
+  'assistant',
+]);
 export type HomeSectionKey = z.infer<typeof sectionKeySchema>;
 
-const textItemSchema = z.object({ title: z.string(), text: z.string() });
+export const textItemSchema = z.object({ title: z.string(), text: z.string() });
 
-const featuredProductSchema = z.object({
+const chosenProductSchema = z.object({
   id: z.string(),
   name: z.string(),
   unit: z.string(),
@@ -30,15 +37,18 @@ const homeContentSchema = z.object({
   sections: z.array(
     z.object({ key: sectionKeySchema, heading: z.string(), isVisible: z.boolean() }),
   ),
-  featuredProducts: z.array(featuredProductSchema),
+  bagProducts: z.array(chosenProductSchema),
+  featuredProducts: z.array(chosenProductSchema),
   benefits: z.array(textItemSchema),
   orderSteps: z.array(textItemSchema),
+  assistantQuestions: z.array(z.string()),
 });
 
 export type HomeContent = z.infer<typeof homeContentSchema>;
-export type FeaturedProduct = z.infer<typeof featuredProductSchema>;
+export type ChosenProduct = z.infer<typeof chosenProductSchema>;
 
-export type HomeContentInput = Omit<HomeContent, 'featuredProducts'> & {
+export type HomeContentInput = Omit<HomeContent, 'bagProducts' | 'featuredProducts'> & {
+  bagProductIds: string[];
   featuredProductIds: string[];
 };
 

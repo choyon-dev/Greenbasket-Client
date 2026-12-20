@@ -6,6 +6,7 @@ import { FormFooter } from '@/components/form-footer';
 import { FormField, SelectField, TakaField, ToggleField } from '@/components/form-fields';
 import { RichTextField } from '@/components/rich-text-field';
 import { useAdminCategories } from '@/features/categories/categories-api';
+import { SingleImageField } from '@/features/uploads/image-picker';
 import { useCan } from '@/features/session/permissions';
 import { showServerErrors } from '@/lib/server-errors';
 import {
@@ -185,6 +186,22 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
               <ProductImagesField images={field.value} onChange={field.onChange} />
             )}
           />
+          <div className="mt-6 border-t border-base-300 pt-6">
+            <Controller
+              control={control}
+              name="cutoutUrl"
+              render={({ field }) => (
+                <SingleImageField
+                  label="Picture without background (optional)"
+                  hint="Used where groceries lie around the bag. Choose a PNG or WebP in which only the product is visible."
+                  pickLabel="Choose a picture without background"
+                  surface="bg-neutral"
+                  value={field.value}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </div>
         </Card>
 
         <Card title="Visibility">

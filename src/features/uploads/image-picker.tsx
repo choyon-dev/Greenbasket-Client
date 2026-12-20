@@ -82,24 +82,36 @@ export function ImagePicker({ label, onPick }: ImagePickerProps) {
 
 interface SingleImageFieldProps {
   label: string;
+  hint?: string;
+  pickLabel?: string;
+  /** The background on which visitors will see the image. */
+  surface?: string;
   value: string | null;
   onChange: (url: string | null) => void;
 }
 
 /** One optional image, such as a logo. */
-export function SingleImageField({ label, value, onChange }: SingleImageFieldProps) {
+export function SingleImageField({
+  label,
+  hint,
+  pickLabel = 'Choose an image',
+  surface = 'bg-base-200',
+  value,
+  onChange,
+}: SingleImageFieldProps) {
   return (
     <fieldset className="flex flex-col gap-1.5">
       <legend className="mb-1.5 font-medium">{label}</legend>
+      {hint && <p className="mb-1.5 text-sm text-base-content/75">{hint}</p>}
       {value ? (
         <div className="flex items-center gap-4">
-          <img src={value} alt="" className="size-20 rounded-box bg-base-200 object-contain" />
+          <img src={value} alt="" className={`size-20 rounded-box object-contain ${surface}`} />
           <button type="button" className="btn" onClick={() => onChange(null)}>
             Remove image
           </button>
         </div>
       ) : (
-        <ImagePicker label="Choose an image" onPick={onChange} />
+        <ImagePicker label={pickLabel} onPick={onChange} />
       )}
     </fieldset>
   );
