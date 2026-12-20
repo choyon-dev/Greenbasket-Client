@@ -1,0 +1,76 @@
+import { House, LayoutDashboard, Store, UserRound } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { NavLink } from 'react-router';
+import { CartIcon } from '@/features/cart/cart-icon';
+import { useCart, useCartOwner } from '@/features/cart/use-cart';
+import { useCartPanel } from '@/features/cart/use-cart-panel';
+import { LANDING_PATHS } from '@/features/session/landing-path';
+import { formatCount } from '@/lib/format';
+
+const ITEM =
+  'flex h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 text-xs font-semibold text-base-content/75 aria-[current=page]:text-primary';
+const ICON = 'size-6';
+
+function BarLink({ to, label, icon }: { to: string; label: string; icon: ReactNode }) {
+  return (
+    <li>
+      <NavLink to={to} end={to === '/'} className={ITEM}>
+        {icon}
+        {label}
+      </NavLink>
+    </li>
+  );
+}
+
+function CartItem() {
+  const { data: cart } = useCart();
+  const { open } = useCartPanel();
+  const count = cart?.itemCount ?? 0;
+
+  return (
+    <li>
+      <button
+        type="button"
+        data-cart-target
+        aria-label={`Cart, ${formatCount(count, 'item')}`}
+        className={ITEM}
+        onClick={open}
+      >
+        <CartIcon count={count} />
+        Cart
+      </button>
+    </li>
+  );
+}
+
+/** The main links of a phone, within reach of the thumb. */
+export function BottomBar() {
+  const { kind } = useCartOwner();
+  const isStaff = kind === 'staff';
+
+  return (
+    <nav
+      aria-label="Shortcuts"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-base-300 bg-base-100 pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col">
+        <BarLink to="/" label="Home" icon={<House aria-hidden="true" className={ICON} />} />
+        <BarLink to="/shop" label="Shop" icon={<Store aria-hidden="true" className={ICON} />} />
+        {!isStaff && <CartItem />}
+        {isStaff ? (
+          <BarLink
+            to={LANDING_PATHS.admin}
+            label="Dashboard"
+            icon={<LayoutDashboard aria-hidden="true" className={ICON} />}
+          />
+        ) : (
+          <BarLink
+            to={LANDING_PATHS.customer}
+            label="Account"
+            icon={<UserRound aria-hidden="true" className={ICON} />}
+          />
+        )}
+      </ul>
+    </nav>
+  );
+}
