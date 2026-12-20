@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { categorySchema, productSchema } from '@/features/catalogue/catalogue-api';
 import { apiRequest } from '@/lib/api-client';
-import { textItemSchema } from './home-content-api';
+import { aisleSlidesSchema, textItemSchema } from './home-content-api';
 
 /** What a section shows depends on its key. */
 const homeSectionSchema = z.discriminatedUnion('key', [
@@ -31,6 +31,7 @@ const aisleSchema = z.object({
 
 const homePageSchema = z.object({
   aisles: z.array(aisleSchema),
+  aisleSlides: aisleSlidesSchema,
   sections: z.array(homeSectionSchema),
 });
 

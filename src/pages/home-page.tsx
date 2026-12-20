@@ -33,7 +33,11 @@ export function HomePage() {
       <PageTitle title="Home" />
       {home ? (
         <>
-          {firstAisle ? <AisleScreen aisles={[firstAisle, ...otherAisles]} /> : <PlainWelcome />}
+          {firstAisle ? (
+            <AisleScreen aisles={[firstAisle, ...otherAisles]} slideSettings={home.aisleSlides} />
+          ) : (
+            <PlainWelcome />
+          )}
           <div className="flex flex-col gap-16 py-16 lg:gap-24 lg:py-24">
             {home.sections.map((section) => (
               <HomeSectionView key={section.key} section={section} />

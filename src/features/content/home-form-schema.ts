@@ -33,6 +33,10 @@ const questionsSchema = z
     message: 'Write every question only once.',
   });
 
+/** The server allows the same times. */
+export const SLIDE_SECONDS = { min: 3, max: 15 };
+const secondsMessage = `Enter a whole number from ${SLIDE_SECONDS.min} to ${SLIDE_SECONDS.max}.`;
+
 export const homeFormSchema = z.object({
   aisles: z.array(
     z.object({
@@ -47,6 +51,13 @@ export const homeFormSchema = z.object({
       text: z.string().trim().max(120, 'Use at most 120 letters.'),
     }),
   ),
+  aisleSlides: z.object({
+    isAutomatic: z.boolean(),
+    seconds: z
+      .int(secondsMessage)
+      .min(SLIDE_SECONDS.min, secondsMessage)
+      .max(SLIDE_SECONDS.max, secondsMessage),
+  }),
   sections: z.array(
     z.object({
       key: sectionKeySchema,

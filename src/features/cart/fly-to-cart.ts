@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '@/lib/reduced-motion';
+
 /** Mark the places to which products may fly, and the part that holds the picture. */
 const TARGET = '[data-cart-target]';
 const SOURCE = '[data-product]';
@@ -11,7 +13,7 @@ const isDrawn = (element: Element) => element.getBoundingClientRect().width > 0;
  * the cart has already changed, and nothing waits for the movement.
  */
 export function flyToCart(button: Element): void {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (prefersReducedMotion()) return;
   const picture = button.closest(SOURCE)?.querySelector('img');
   const target = [...document.querySelectorAll(TARGET)].find(isDrawn);
   if (!picture || !target) return;

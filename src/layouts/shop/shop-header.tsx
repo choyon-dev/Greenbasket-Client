@@ -14,8 +14,7 @@ import { Wordmark } from './wordmark';
 const LINK =
   'flex min-h-12 items-center rounded-field px-3 font-semibold transition-colors duration-500 hover:bg-current/10 aria-[current=page]:surface-aisle-chip aria-[current=page]:font-bold xl:px-4';
 
-const BAR =
-  'pointer-events-auto mx-auto surface-aisle transition-[translate,max-width,margin,border-radius,background-color,color,box-shadow] duration-300 ease-out';
+const BAR = 'pointer-events-auto mx-auto surface-aisle bar-motion';
 /** Who types, has a menu open, or uses the keyboard in the header always sees it. */
 const HIDDEN =
   'not-has-[:focus-visible]:not-has-[[aria-expanded=true]]:-translate-y-[calc(100%+1.5rem)]';

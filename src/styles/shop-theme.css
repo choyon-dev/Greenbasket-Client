@@ -58,6 +58,17 @@
   }
 }
 
+/* Moves faster than it changes its colour, which follows the aisle below it without a seam. */
+@utility bar-motion {
+  transition:
+    translate 0.3s ease-out,
+    max-width 0.3s ease-out,
+    border-radius 0.3s ease-out,
+    box-shadow 0.3s ease-out,
+    background-color 0.5s var(--default-transition-timing-function),
+    color 0.5s var(--default-transition-timing-function);
+}
+
 /* What gets the focus, or is the target of a link, must not end up behind the header. */
 html:has([data-theme='greenbasket-shop']) {
   scroll-padding-top: 5rem;
@@ -89,10 +100,54 @@ html:has([data-theme='greenbasket-shop']) {
   }
 }
 
-/* The large product rolls in from the side of the chosen tab. --roll is 1 or -1. */
-@keyframes roll-in {
-  from {
-    transform: translateX(calc(var(--roll) * 70vw)) rotate(calc(var(--roll) * 80deg));
+/*
+ * The slides of the aisles: one leaves the screen while the next one arrives from the other side.
+ * --side is the side from which it comes or to which it goes: 1 is right, -1 is left. These are
+ * transitions, so a quick second tap continues from where everything is at that moment. The last
+ * one must end within LONGEST_MOVE_MS of features/home/use-slides.ts.
+ */
+@utility slide-product {
+  transition:
+    translate 0.8s cubic-bezier(0.6, 0.05, 0.15, 1),
+    rotate 0.8s cubic-bezier(0.6, 0.05, 0.15, 1);
+
+  [data-slide='out'] & {
+    translate: calc(var(--side) * 85vw) 0;
+    rotate: calc(var(--side) * 90deg);
+  }
+  @starting-style {
+    [data-slide='in'] & {
+      translate: calc(var(--side) * 85vw) 0;
+      rotate: calc(var(--side) * 90deg);
+    }
+  }
+}
+
+@utility slide-word {
+  transition: translate 0.95s cubic-bezier(0.6, 0.05, 0.15, 1);
+
+  [data-slide='out'] & {
+    translate: calc(var(--side) * 100vw) 0;
+  }
+  @starting-style {
+    [data-slide='in'] & {
+      translate: calc(var(--side) * 100vw) 0;
+    }
+  }
+}
+
+/* The old facts are gone before the new ones appear, so two prices never lie on each other. */
+@utility slide-facts {
+  transition: opacity 0.35s 0.4s;
+
+  [data-slide='out'] & {
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  @starting-style {
+    [data-slide='in'] & {
+      opacity: 0;
+    }
   }
 }
 
@@ -106,7 +161,6 @@ html:has([data-theme='greenbasket-shop']) {
 }
 
 @theme {
-  --animate-roll-in: roll-in 0.65s cubic-bezier(0.2, 1.1, 0.4, 1);
   --animate-bump: bump 0.4s;
 }
 

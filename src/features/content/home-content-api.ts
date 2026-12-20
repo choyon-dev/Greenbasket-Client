@@ -13,6 +13,10 @@ export const sectionKeySchema = z.enum([
 ]);
 export type HomeSectionKey = z.infer<typeof sectionKeySchema>;
 
+/** How the aisles follow each other without a tap. */
+export const aisleSlidesSchema = z.object({ isAutomatic: z.boolean(), seconds: z.number() });
+export type AisleSlides = z.infer<typeof aisleSlidesSchema>;
+
 export const textItemSchema = z.object({ title: z.string(), text: z.string() });
 
 const chosenProductSchema = z.object({
@@ -38,6 +42,7 @@ const aisleSchema = z.object({
 
 const homeContentSchema = z.object({
   aisles: z.array(aisleSchema),
+  aisleSlides: aisleSlidesSchema,
   sections: z.array(
     z.object({ key: sectionKeySchema, heading: z.string(), isVisible: z.boolean() }),
   ),

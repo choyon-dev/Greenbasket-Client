@@ -3,6 +3,7 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { Card } from '@/components/card';
 import { TextareaField } from '@/components/form-fields';
 import { FormFooter } from '@/components/form-footer';
+import { AisleSlidesField } from './aisle-slides-field';
 import { AislesField } from './aisles-field';
 import { ChosenProductsField } from './chosen-products-field';
 import { useSaveHomeContent, type HomeContent } from './home-content-api';
@@ -32,6 +33,7 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
           title="Aisles"
           description="The top of the page. Every aisle shows one category in its colour, with a large word and a large product."
         >
+          <AisleSlidesField />
           <AislesField />
         </Card>
         <Card title="Sections" description="A section without content does not appear.">
