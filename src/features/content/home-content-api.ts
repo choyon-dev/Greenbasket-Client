@@ -1,19 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
 import { apiRequest } from '@/lib/api-client';
 import { useAdminMutation } from '@/lib/use-admin-mutation';
 
-export const heroSlideSchema = z.object({
-  heading: z.string(),
-  text: z.string(),
-  imageUrl: z.string().nullable(),
-  imageAlt: z.string(),
-  buttonLabel: z.string(),
-  link: z.string(),
-});
-
 export const sectionKeySchema = z.enum([
-  'categories',
   'featured',
   'offers',
   'order_steps',
@@ -32,12 +23,24 @@ const chosenProductSchema = z.object({
   isVisible: z.boolean(),
 });
 
+const aisleSchema = z.object({
+  category: z.object({
+    id: z.string(),
+    name: z.string(),
+    colour: aisleColourSchema,
+    isActive: z.boolean(),
+  }),
+  /** Null means that the shop chooses one. */
+  product: chosenProductSchema.nullable(),
+  heading: z.string(),
+  text: z.string(),
+});
+
 const homeContentSchema = z.object({
-  heroSlides: z.array(heroSlideSchema),
+  aisles: z.array(aisleSchema),
   sections: z.array(
     z.object({ key: sectionKeySchema, heading: z.string(), isVisible: z.boolean() }),
   ),
-  bagProducts: z.array(chosenProductSchema),
   featuredProducts: z.array(chosenProductSchema),
   benefits: z.array(textItemSchema),
   orderSteps: z.array(textItemSchema),
@@ -47,8 +50,8 @@ const homeContentSchema = z.object({
 export type HomeContent = z.infer<typeof homeContentSchema>;
 export type ChosenProduct = z.infer<typeof chosenProductSchema>;
 
-export type HomeContentInput = Omit<HomeContent, 'bagProducts' | 'featuredProducts'> & {
-  bagProductIds: string[];
+export type HomeContentInput = Omit<HomeContent, 'aisles' | 'featuredProducts'> & {
+  aisles: { categoryId: string; productId: string | null; heading: string; text: string }[];
   featuredProductIds: string[];
 };
 

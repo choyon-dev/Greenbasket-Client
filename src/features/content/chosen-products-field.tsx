@@ -22,15 +22,17 @@ function toChosen({ id, name, unit, images, isPublished, isActive }: AdminProduc
 
 function ProductSearch({
   label,
+  categoryId,
   chosenIds,
   onAdd,
 }: {
   label: string;
+  categoryId?: string;
   chosenIds: string[];
   onAdd: (product: ChosenProduct) => void;
 }) {
   const [search, setSearch] = useState('');
-  const { data } = useAdminProducts({ search });
+  const { data } = useAdminProducts({ search, ...(categoryId && { categoryId }) });
   const results = data?.items.filter(({ id }) => !chosenIds.includes(id)).slice(0, RESULT_COUNT);
 
   return (
@@ -68,6 +70,8 @@ interface ChosenProductsFieldProps {
   label: string;
   searchLabel: string;
   max: number;
+  /** Offers only products of this category. */
+  categoryId?: string;
   /** Says what visitors see when nothing is chosen. */
   emptyText: string;
   products: ChosenProduct[];
@@ -78,6 +82,7 @@ export function ChosenProductsField({
   label,
   searchLabel,
   max,
+  categoryId,
   emptyText,
   products,
   onChange,
@@ -121,11 +126,12 @@ export function ChosenProductsField({
       {products.length < max ? (
         <ProductSearch
           label={searchLabel}
+          categoryId={categoryId}
           chosenIds={products.map(({ id }) => id)}
           onAdd={(product) => onChange([...products, product])}
         />
       ) : (
-        <p>These are {max} products, which is the limit.</p>
+        max > 1 && <p>These are {max} products, which is the limit.</p>
       )}
     </div>
   );

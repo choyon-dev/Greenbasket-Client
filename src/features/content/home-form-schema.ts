@@ -1,10 +1,6 @@
 import { z } from 'zod';
-import {
-  sectionKeySchema,
-  type ChosenProduct,
-  type HomeContent,
-  type HomeContentInput,
-} from './home-content-api';
+import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
+import { sectionKeySchema, type HomeContent, type HomeContentInput } from './home-content-api';
 
 const headingSchema = z.string().trim().min(2, 'Enter at least 2 characters.').max(80);
 
@@ -15,15 +11,13 @@ const textItemsSchema = z.array(
   }),
 );
 
-const chosenProductsSchema = z.array(
-  z.object({
-    id: z.string(),
-    name: z.string(),
-    unit: z.string(),
-    imageUrl: z.string().nullable(),
-    isVisible: z.boolean(),
-  }),
-);
+const chosenProductSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  imageUrl: z.string().nullable(),
+  isVisible: z.boolean(),
+});
 
 /** One question per line. Empty lines do not count. */
 const questionsSchema = z
@@ -40,18 +34,17 @@ const questionsSchema = z
   });
 
 export const homeFormSchema = z.object({
-  heroSlides: z.array(
+  aisles: z.array(
     z.object({
-      heading: headingSchema,
-      text: z.string().trim().max(300),
-      imageUrl: z.string().nullable(),
-      imageAlt: z.string().trim().max(150),
-      buttonLabel: z.string().trim().min(2, 'Enter at least 2 characters.').max(40),
-      link: z
-        .string()
-        .trim()
-        .max(300)
-        .regex(/^\/(?![/\\])[^\s\\]*$/, 'Start with /, for example /shop.'),
+      category: z.object({
+        id: z.string(),
+        name: z.string(),
+        colour: aisleColourSchema,
+        isActive: z.boolean(),
+      }),
+      product: chosenProductSchema.nullable(),
+      heading: z.string().trim().max(20, 'Use at most 20 letters.'),
+      text: z.string().trim().max(120, 'Use at most 120 letters.'),
     }),
   ),
   sections: z.array(
@@ -61,8 +54,7 @@ export const homeFormSchema = z.object({
       isVisible: z.boolean(),
     }),
   ),
-  bagProducts: chosenProductsSchema,
-  featuredProducts: chosenProductsSchema,
+  featuredProducts: z.array(chosenProductSchema),
   benefits: textItemsSchema,
   orderSteps: textItemsSchema,
   assistantQuestions: questionsSchema,
@@ -70,16 +62,19 @@ export const homeFormSchema = z.object({
 
 export type HomeFormValues = HomeContent;
 
-const getIds = (products: ChosenProduct[]) => products.map(({ id }) => id);
-
 export function toHomeInput({
-  bagProducts,
+  aisles,
   featuredProducts,
   ...content
 }: HomeFormValues): HomeContentInput {
   return {
     ...content,
-    bagProductIds: getIds(bagProducts),
-    featuredProductIds: getIds(featuredProducts),
+    aisles: aisles.map(({ category, product, heading, text }) => ({
+      categoryId: category.id,
+      productId: product?.id ?? null,
+      heading,
+      text,
+    })),
+    featuredProductIds: featuredProducts.map(({ id }) => id),
   };
 }

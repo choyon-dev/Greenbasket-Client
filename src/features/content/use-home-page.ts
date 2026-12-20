@@ -2,15 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { categorySchema, productSchema } from '@/features/catalogue/catalogue-api';
 import { apiRequest } from '@/lib/api-client';
-import { heroSlideSchema, textItemSchema } from './home-content-api';
+import { textItemSchema } from './home-content-api';
 
 /** What a section shows depends on its key. */
 const homeSectionSchema = z.discriminatedUnion('key', [
-  z.object({
-    key: z.literal('categories'),
-    heading: z.string(),
-    items: z.array(categorySchema),
-  }),
   z.object({
     key: z.enum(['featured', 'offers']),
     heading: z.string(),
@@ -24,13 +19,22 @@ const homeSectionSchema = z.discriminatedUnion('key', [
   z.object({ key: z.literal('assistant'), heading: z.string(), items: z.array(z.string()) }),
 ]);
 
+const aisleSchema = z.object({
+  category: categorySchema,
+  /** The large word. */
+  heading: z.string(),
+  text: z.string(),
+  /** The large product. Like the others, it can be bought now. */
+  star: productSchema,
+  products: z.array(productSchema),
+});
+
 const homePageSchema = z.object({
-  heroSlides: z.array(heroSlideSchema).min(1),
-  bagProducts: z.array(productSchema),
+  aisles: z.array(aisleSchema),
   sections: z.array(homeSectionSchema),
 });
 
-export type HeroSlide = z.infer<typeof heroSlideSchema>;
+export type Aisle = z.infer<typeof aisleSchema>;
 export type HomePage = z.infer<typeof homePageSchema>;
 export type HomeSection = z.infer<typeof homeSectionSchema>;
 

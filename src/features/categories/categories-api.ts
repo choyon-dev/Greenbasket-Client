@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+import { aisleColourSchema, type AisleColour } from '@/features/catalogue/aisle-colour';
 import { apiCommand, apiRequest } from '@/lib/api-client';
 import { useAdminMutation } from '@/lib/use-admin-mutation';
 
@@ -9,6 +10,7 @@ const categorySchema = z.object({
   slug: z.string(),
   description: z.string().nullable(),
   imageUrl: z.string().nullable(),
+  colour: aisleColourSchema,
   isActive: z.boolean(),
 });
 
@@ -19,6 +21,7 @@ export interface CategoryInput {
   slug?: string;
   description: string | null;
   imageUrl: string | null;
+  colour?: AisleColour;
   isActive: boolean;
 }
 

@@ -3,15 +3,13 @@ import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { Card } from '@/components/card';
 import { TextareaField } from '@/components/form-fields';
 import { FormFooter } from '@/components/form-footer';
+import { AislesField } from './aisles-field';
 import { ChosenProductsField } from './chosen-products-field';
-import { HeroSlidesField } from './hero-slides-field';
 import { useSaveHomeContent, type HomeContent } from './home-content-api';
 import { homeFormSchema, toHomeInput, type HomeFormValues } from './home-form-schema';
 import { SectionsField } from './sections-field';
 import { TextItemsField } from './text-items-field';
 
-/** There are this many places around the bag. */
-const MAX_BAG_PRODUCTS = 8;
 const MAX_FEATURED_PRODUCTS = 12;
 
 export function HomeContentForm({ content }: { content: HomeContent }) {
@@ -30,27 +28,11 @@ export function HomeContentForm({ content }: { content: HomeContent }) {
           void form.handleSubmit((values) => save.mutate(toHomeInput(values)))(event)
         }
       >
-        <Card title="Top of the page" description="The first thing that visitors see.">
-          <HeroSlidesField />
-        </Card>
         <Card
-          title="Groceries around the bag"
-          description="Visitors tap them to fill the bag at the top of the page. Products look best with a picture without background."
+          title="Aisles"
+          description="The top of the page. Every aisle shows one category in its colour, with a large word and a large product."
         >
-          <Controller
-            control={form.control}
-            name="bagProducts"
-            render={({ field }) => (
-              <ChosenProductsField
-                label="Groceries around the bag"
-                searchLabel="Search a product for the bag"
-                max={MAX_BAG_PRODUCTS}
-                emptyText="No product is chosen, so the featured products are used."
-                products={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
+          <AislesField />
         </Card>
         <Card title="Sections" description="A section without content does not appear.">
           <SectionsField />

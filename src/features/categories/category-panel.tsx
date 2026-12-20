@@ -4,17 +4,20 @@ import { z } from 'zod';
 import { FormFooter } from '@/components/form-footer';
 import { FormField, TextareaField, ToggleField } from '@/components/form-fields';
 import { SidePanel } from '@/components/side-panel';
+import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
 import { SingleImageField } from '@/features/uploads/image-picker';
 import { emptyToNull, nameSchema } from '@/lib/form-schemas';
 import { showServerErrors } from '@/lib/server-errors';
 import { optionalSlugSchema } from '@/lib/slug-schema';
 import { useSaveCategory, type Category } from './categories-api';
+import { ColourField } from './colour-field';
 
 const categoryFormSchema = z.object({
   name: nameSchema,
   slug: optionalSlugSchema,
   description: emptyToNull(z.string().max(300, 'Use at most 300 characters.')),
   imageUrl: z.string().nullable(),
+  colour: aisleColourSchema.optional(),
   isActive: z.boolean(),
 });
 
@@ -32,6 +35,7 @@ export function CategoryPanel({ category, onClose }: CategoryPanelProps) {
       slug: category?.slug ?? '',
       description: category?.description ?? '',
       imageUrl: category?.imageUrl ?? null,
+      colour: category?.colour,
       isActive: category?.isActive ?? true,
     },
   });
@@ -68,6 +72,13 @@ export function CategoryPanel({ category, onClose }: CategoryPanelProps) {
           name="imageUrl"
           render={({ field }) => (
             <SingleImageField label="Image" value={field.value} onChange={field.onChange} />
+          )}
+        />
+        <Controller
+          control={control}
+          name="colour"
+          render={({ field }) => (
+            <ColourField name={field.name} value={field.value} onChange={field.onChange} />
           )}
         />
         <ToggleField

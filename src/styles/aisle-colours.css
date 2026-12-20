@@ -1,0 +1,79 @@
+/*
+ * One set of colours for each aisle: the ground, the large word on it, and normal text. The names
+ * are the ones of src/features/catalogue/aisle-colour.ts. tests/aisle-colours.test.ts checks that
+ * every set exists and that its text can be read.
+ */
+[data-aisle='mango'] {
+  --aisle-ground: #ffbe1a;
+  --aisle-word: #c8400a;
+  --aisle-ink: #351a00;
+}
+
+[data-aisle='tomato'] {
+  --aisle-ground: #d4301d;
+  --aisle-word: #ffc7b5;
+  --aisle-ink: #ffffff;
+}
+
+[data-aisle='lagoon'] {
+  --aisle-ground: #0b6a6a;
+  --aisle-word: #93e3d5;
+  --aisle-ink: #ffffff;
+}
+
+[data-aisle='blueberry'] {
+  --aisle-ground: #2a5fc1;
+  --aisle-word: #c3daff;
+  --aisle-ink: #ffffff;
+}
+
+[data-aisle='aubergine'] {
+  --aisle-ground: #4c2463;
+  --aisle-word: #dcb6f7;
+  --aisle-ink: #ffffff;
+}
+
+[data-aisle='rose'] {
+  --aisle-ground: #f9afbe;
+  --aisle-word: #a3183f;
+  --aisle-ink: #3d0516;
+}
+
+[data-aisle='leaf'] {
+  --aisle-ground: #17703f;
+  --aisle-word: #b4efc0;
+  --aisle-ink: #ffffff;
+}
+
+[data-aisle='lime'] {
+  --aisle-ground: #c9e24f;
+  --aisle-word: #3c6b12;
+  --aisle-ink: #1b2a00;
+}
+
+[data-aisle='orange'] {
+  --aisle-ground: #ff8a2b;
+  --aisle-word: #7d2200;
+  --aisle-ink: #2e1000;
+}
+
+[data-aisle='cocoa'] {
+  --aisle-ground: #5b2e17;
+  --aisle-word: #f5c493;
+  --aisle-ink: #ffffff;
+}
+
+/* Without data-aisle above it, this is a plain white area. */
+@utility surface-aisle {
+  background-color: var(--aisle-ground, var(--color-base-100));
+  color: var(--aisle-ink, var(--color-base-content));
+
+  & :focus-visible {
+    outline-color: var(--aisle-ink, var(--color-primary));
+  }
+}
+
+/* A quiet area on the ground. Black keeps white and dark text equally easy to read. */
+@utility surface-aisle-chip {
+  background-color: color-mix(in srgb, var(--aisle-ground) 86%, black);
+}

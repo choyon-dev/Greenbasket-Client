@@ -4,7 +4,6 @@ import type { HomeSectionKey } from './home-content-api';
 import type { HomeFormValues } from './home-form-schema';
 
 const SECTION_NAMES: Record<HomeSectionKey, string> = {
-  categories: 'Categories',
   featured: 'Featured products',
   offers: 'Special offers',
   order_steps: 'How ordering works',
