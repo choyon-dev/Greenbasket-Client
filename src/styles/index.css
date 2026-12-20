@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './shop-theme.css';
+@import './aisle-colours.css';
 
 @plugin 'daisyui' {
   themes: false;
@@ -43,7 +44,9 @@
 }
 
 @theme {
-  --font-shop: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-shop: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Only for the large words, headings and prices of the shop. */
+  --font-title: 'Big Shoulders Variable', Impact, 'Arial Narrow', ui-sans-serif, sans-serif;
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   /* Only for the greeting and key figures. */
   --font-figure: 'Newsreader Variable', 'Figtree Variable', serif;

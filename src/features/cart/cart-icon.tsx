@@ -9,7 +9,7 @@ export function CartIcon({ count }: { count: number }) {
         <span
           // A new element for every number, so that the change is animated.
           key={count}
-          className="absolute -top-2 left-3.5 grid h-5 min-w-5 animate-bump place-items-center rounded-full bg-base-content px-1 text-xs font-bold text-base-100 tabular-nums"
+          className="absolute -top-2 left-3.5 grid h-5 min-w-5 animate-bump place-items-center rounded-full bg-error px-1 text-xs font-bold text-error-content tabular-nums"
         >
           {count}
         </span>

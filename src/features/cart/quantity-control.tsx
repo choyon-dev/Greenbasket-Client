@@ -5,21 +5,28 @@ import { flyToCart } from './fly-to-cart';
 import { useCart, useCartOwner, useCartActions } from './use-cart';
 
 const STEP_BUTTON =
-  'grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-black/10 disabled:cursor-not-allowed';
+  'grid size-11 cursor-pointer place-items-center rounded-field transition-colors hover:bg-current/15 disabled:cursor-not-allowed';
 
 interface QuantityControlProps {
   product: CartProduct;
-  tone?: 'strong' | 'quiet' | 'dark';
+  /** `aisle` stands directly on the colour of an aisle. */
+  tone?: 'strong' | 'quiet' | 'aisle';
+  /** Takes the whole width of its place. */
+  isWide?: boolean;
 }
 
 const TONES = {
-  strong: 'bg-secondary text-secondary-content',
+  strong: 'bg-primary text-primary-content',
   quiet: 'bg-base-200 text-base-content',
-  dark: 'bg-base-content text-base-100',
+  aisle: 'bg-(--aisle-ink) text-(--aisle-ground)',
 };
 
 /** "Add" until the product is in the cart, then a quantity with minus and plus. */
-export function QuantityControl({ product, tone = 'strong' }: QuantityControlProps) {
+export function QuantityControl({
+  product,
+  tone = 'strong',
+  isWide = false,
+}: QuantityControlProps) {
   const { kind } = useCartOwner();
   const { data: cart } = useCart();
   const { changeBy } = useCartActions();
@@ -34,7 +41,7 @@ export function QuantityControl({ product, tone = 'strong' }: QuantityControlPro
         type="button"
         disabled
         aria-label={`${name} is sold out`}
-        className="h-11 rounded-full bg-base-200 px-4 font-semibold text-base-content/75"
+        className={`h-11 rounded-field bg-base-200 px-4 font-semibold text-base-content/75 ${isWide ? 'w-full' : ''}`}
       >
         Sold out
       </button>
@@ -45,7 +52,8 @@ export function QuantityControl({ product, tone = 'strong' }: QuantityControlPro
     <div
       role="group"
       aria-label={`Quantity of ${name}`}
-      className={`inline-flex h-11 items-center rounded-full font-semibold ${TONES[tone]}`}
+      // The focus ring lies inside, where it stands out on every background.
+      className={`h-11 items-center rounded-field font-semibold [&_:focus-visible]:-outline-offset-4 [&_:focus-visible]:outline-current ${isWide ? 'flex w-full justify-between' : 'inline-flex'} ${TONES[tone]}`}
     >
       {quantity > 0 && (
         <>
@@ -72,7 +80,7 @@ export function QuantityControl({ product, tone = 'strong' }: QuantityControlPro
         className={
           quantity > 0
             ? STEP_BUTTON
-            : 'flex h-full cursor-pointer items-center gap-1 rounded-full pr-4 pl-3 transition-colors hover:bg-black/10'
+            : 'flex h-full flex-1 cursor-pointer items-center justify-center gap-1 rounded-field pr-4 pl-3 transition-colors hover:bg-current/15'
         }
         onClick={(event) => {
           if (quantity < availableStock) flyToCart(event.currentTarget);

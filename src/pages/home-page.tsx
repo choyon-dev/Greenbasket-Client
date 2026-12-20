@@ -1,25 +1,42 @@
+import { Link } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { useHomePage } from '@/features/content/use-home-page';
-import { FirstScreen, FirstScreenSkeleton } from '@/features/home/first-screen';
+import { AisleScreen, AisleScreenSkeleton } from '@/features/home/aisle-screen';
 import { HomeSectionView } from '@/features/home/home-sections';
+import { WIDTH } from '@/features/home/section-heading';
 import { PageTitle } from '@/features/store/page-title';
+import { useStore } from '@/features/store/use-store';
 
-/** Everything on this page comes from the dashboard: texts, products, and the order of sections. */
+/** The top of a shop that has nothing in stock yet. */
+function PlainWelcome() {
+  const { data: store } = useStore();
+  return (
+    <div className={`${WIDTH} pt-10`}>
+      <h1 className="font-title text-[clamp(3.5rem,12vw,9rem)] leading-[0.85] font-black break-words">
+        {store?.storeName ?? 'Welcome'}
+      </h1>
+      {store?.shortDescription && <p className="mt-4 text-lg">{store.shortDescription}</p>}
+      <Link to="/shop" className="btn mt-6 btn-primary">
+        Shop now
+      </Link>
+    </div>
+  );
+}
+
+/** Everything on this page comes from the dashboard: aisles, texts, and the order of sections. */
 export function HomePage() {
   const { data: home, error, refetch } = useHomePage();
+  const [firstAisle, ...otherAisles] = home?.aisles ?? [];
 
   return (
     <>
       <PageTitle title="Home" />
       {home ? (
         <>
-          <FirstScreen slides={home.heroSlides} products={home.bagProducts} />
-          {/* Sections with a full background touch the green above or below. Others need a distance. */}
-          <div
-            className={`flex flex-col gap-14 lg:gap-20 ${home.sections[0]?.key === 'categories' ? '' : 'pt-14'} ${home.sections.at(-1)?.key === 'benefits' ? '' : 'pb-16'}`}
-          >
-            {home.sections.map((section, index) => (
-              <HomeSectionView key={section.key} section={section} isFirst={index === 0} />
+          {firstAisle ? <AisleScreen aisles={[firstAisle, ...otherAisles]} /> : <PlainWelcome />}
+          <div className="flex flex-col gap-16 py-16 lg:gap-24 lg:py-24">
+            {home.sections.map((section) => (
+              <HomeSectionView key={section.key} section={section} />
             ))}
           </div>
         </>
@@ -28,7 +45,7 @@ export function HomePage() {
           <ErrorNotice error={error} onRetry={() => void refetch()} />
         </div>
       ) : (
-        <FirstScreenSkeleton />
+        <AisleScreenSkeleton />
       )}
     </>
   );

@@ -1,5 +1,5 @@
 /*
- * The look of the public shop: "Fill the bag". The layout of the shop switches it on with
+ * The look of the public shop: "Colour aisles". The layout of the shop switches it on with
  * data-theme, so the dashboards keep their own theme. Rules: docs/07-design-system.md
  */
 @plugin 'daisyui/theme' {
@@ -7,52 +7,40 @@
   color-scheme: light;
 
   --color-base-100: #ffffff;
-  --color-base-200: #eff6ee;
-  --color-base-300: #d3e0d1;
-  --color-base-content: #10271b;
+  --color-base-200: #f3f3f1;
+  --color-base-300: #deded9;
+  --color-base-content: #16201b;
 
-  --color-primary: #0f7a46;
+  --color-primary: #16201b;
   --color-primary-content: #ffffff;
-  --color-secondary: #ffd43b;
-  --color-secondary-content: #10271b;
+  --color-secondary: #ffbe1a;
+  --color-secondary-content: #351a00;
   --color-accent: #b7321f;
   --color-accent-content: #ffffff;
-  --color-neutral: #0a5a33;
+  --color-neutral: #16201b;
   --color-neutral-content: #ffffff;
 
   --color-info: #1d5f8a;
   --color-info-content: #ffffff;
-  --color-success: #0f7a46;
+  --color-success: #17703f;
   --color-success-content: #ffffff;
-  --color-warning: #ffd43b;
-  --color-warning-content: #10271b;
+  --color-warning: #ffbe1a;
+  --color-warning-content: #351a00;
   --color-error: #b7321f;
   --color-error-content: #ffffff;
 
-  --radius-selector: 0.75rem;
-  --radius-field: 1rem;
-  --radius-box: 1.5rem;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1.25rem;
   --border: 1px;
   --depth: 0;
   --noise: 0;
 }
 
-/* Buttons of the shop are pills, except where they are joined to a field. Outside of all layers,
-   because the buttons of daisyUI are in the last one. */
+/* Large enough for a thumb. Outside of all layers, because the buttons of daisyUI are in the last
+   one. */
 [data-theme='greenbasket-shop'] .btn:not(.join-item) {
-  border-radius: 999px;
-  /* Large enough for a thumb. */
   min-height: 2.75rem;
-}
-
-/* The bright green of the header and the first screen. The focus ring must stand out on it. */
-@utility surface-leaf {
-  background-color: var(--color-primary);
-  color: var(--color-primary-content);
-
-  & :focus-visible {
-    outline-color: var(--color-primary-content);
-  }
 }
 
 /* A horizontal row that people swipe. Its children decide their own width. */
@@ -68,17 +56,10 @@
   }
 }
 
-@keyframes drop-into-bag {
+/* The large product rolls in from the side of the chosen tab. --roll is 1 or -1. */
+@keyframes roll-in {
   from {
-    translate: 0 -45%;
-    opacity: 0;
-  }
-}
-
-@keyframes arrive {
-  from {
-    scale: 0.4;
-    opacity: 0;
+    transform: translateX(calc(var(--roll) * 70vw)) rotate(calc(var(--roll) * 80deg));
   }
 }
 
@@ -92,13 +73,7 @@
 }
 
 @theme {
-  /* Print on the paper bag. */
-  --color-kraft-ink: #3d2204;
-  /* Light behind the bag. */
-  --color-leaf-light: #1c9a5b;
-
-  --animate-drop-into-bag: drop-into-bag 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
-  --animate-arrive: arrive 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  --animate-roll-in: roll-in 0.65s cubic-bezier(0.2, 1.1, 0.4, 1);
   --animate-bump: bump 0.4s;
 }
 

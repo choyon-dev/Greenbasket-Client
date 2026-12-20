@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiRequest } from '@/lib/api-client';
 import { usePageData } from '@/lib/use-page-data';
+import { aisleColourSchema } from './aisle-colour';
 
 export const productSchema = z.object({
   id: z.string(),
@@ -31,6 +32,7 @@ export const categorySchema = z.object({
   slug: z.string(),
   description: z.string().nullable(),
   imageUrl: z.string().nullable(),
+  colour: aisleColourSchema,
 });
 
 export type Category = z.infer<typeof categorySchema>;

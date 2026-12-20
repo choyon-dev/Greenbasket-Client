@@ -27,7 +27,7 @@ export function ProductPicture({
     return (
       <span
         aria-hidden="true"
-        className={`${className} grid place-items-center rounded-full bg-tint-mint text-primary`}
+        className={`${className} grid place-items-center rounded-full bg-base-200 text-base-content/75`}
       >
         <ShoppingBasket className="size-2/5" strokeWidth={1.5} />
       </span>

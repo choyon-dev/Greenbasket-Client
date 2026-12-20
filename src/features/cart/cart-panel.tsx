@@ -70,7 +70,7 @@ function CartContent({ onClose }: { onClose: () => void }) {
         title="Your cart is empty"
         description="Add something, and it appears here."
         action={
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
+          <button type="button" className="btn btn-primary" onClick={onClose}>
             Keep looking
           </button>
         }
@@ -86,7 +86,7 @@ function CartContent({ onClose }: { onClose: () => void }) {
       </ul>
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-2 bg-base-100 px-5 pt-4">
         {freeDelivery && (
-          <div className="text-primary">
+          <div>
             <p className="mb-1.5 font-semibold">{freeDelivery.text}</p>
             <ProgressBar progress={freeDelivery.progress} className="w-full" />
           </div>

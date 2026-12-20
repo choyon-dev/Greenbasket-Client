@@ -48,7 +48,7 @@ export function SearchBox() {
         if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
       }}
     >
-      <label className="flex h-11 items-center gap-2.5 rounded-full bg-base-100 px-4 text-base-content focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-white lg:h-12">
+      <label className="flex h-11 items-center gap-2.5 rounded-field bg-base-100 px-4 text-base-content border border-base-content/25 outline-[color:var(--aisle-ink,var(--color-base-content))] focus-within:outline-3 focus-within:outline-offset-2 lg:h-12">
         <Search aria-hidden="true" className="size-5 shrink-0" />
         <span className="sr-only">Search products</span>
         <input
@@ -110,7 +110,7 @@ export function SearchBox() {
         {total > SUGGESTION_COUNT && (
           <Link
             to={getSearchPath(search)}
-            className="flex min-h-11 items-center rounded-field px-3 font-semibold text-primary hover:bg-base-200"
+            className="flex min-h-11 items-center rounded-field px-3 font-semibold underline underline-offset-4 hover:bg-base-200"
             onClick={() => setIsOpen(false)}
           >
             Show all {total} products

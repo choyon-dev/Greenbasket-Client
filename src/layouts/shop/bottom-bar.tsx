@@ -5,10 +5,10 @@ import { CartIcon } from '@/features/cart/cart-icon';
 import { useCart, useCartOwner } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
 import { LANDING_PATHS } from '@/features/session/landing-path';
-import { formatCount } from '@/lib/format';
+import { formatCount, formatTaka } from '@/lib/format';
 
 const ITEM =
-  'flex h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 text-xs font-semibold text-base-content/75 aria-[current=page]:text-primary';
+  'flex h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 border-t-3 border-transparent text-xs font-semibold text-base-content/75 aria-[current=page]:border-base-content aria-[current=page]:text-base-content';
 const ICON = 'size-6';
 
 function BarLink({ to, label, icon }: { to: string; label: string; icon: ReactNode }) {
@@ -26,18 +26,20 @@ function CartItem() {
   const { data: cart } = useCart();
   const { open } = useCartPanel();
   const count = cart?.itemCount ?? 0;
+  // The total replaces the word as soon as there is one.
+  const label = cart && count > 0 ? formatTaka(cart.itemsSubtotal) : 'Cart';
 
   return (
     <li>
       <button
         type="button"
         data-cart-target
-        aria-label={`Cart, ${formatCount(count, 'item')}`}
+        aria-label={`Cart, ${formatCount(count, 'item')}${count > 0 ? `, ${label}` : ''}`}
         className={ITEM}
         onClick={open}
       >
         <CartIcon count={count} />
-        Cart
+        <span className="tabular-nums">{label}</span>
       </button>
     </li>
   );

@@ -1,5 +1,6 @@
-import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/big-shoulders';
 import '@fontsource-variable/figtree';
+import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/newsreader/opsz.css';
 import './styles/index.css';
 import { StrictMode } from 'react';

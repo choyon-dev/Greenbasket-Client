@@ -17,7 +17,7 @@ export function AccountMenu() {
     <MenuButton
       label={user ? `Account of ${user.name}` : 'Sign in or register'}
       icon={<UserRound aria-hidden="true" className="size-6" />}
-      buttonClassName="grid size-11 cursor-pointer place-items-center rounded-full transition-colors hover:bg-white/15"
+      buttonClassName="grid size-11 cursor-pointer place-items-center rounded-field transition-colors hover:bg-current/10"
     >
       {(close) => (
         <ul>
@@ -31,7 +31,7 @@ export function AccountMenu() {
               <NavLink
                 to={to}
                 end={end}
-                className={`${ITEM} aria-[current=page]:text-primary`}
+                className={`${ITEM} aria-[current=page]:bg-base-200 aria-[current=page]:font-bold`}
                 onClick={close}
               >
                 {label}
