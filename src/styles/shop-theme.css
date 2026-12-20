@@ -1,0 +1,120 @@
+/*
+ * The look of the public shop: "Fill the bag". The layout of the shop switches it on with
+ * data-theme, so the dashboards keep their own theme. Rules: docs/07-design-system.md
+ */
+@plugin 'daisyui/theme' {
+  name: 'greenbasket-shop';
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #eff6ee;
+  --color-base-300: #d3e0d1;
+  --color-base-content: #10271b;
+
+  --color-primary: #0f7a46;
+  --color-primary-content: #ffffff;
+  --color-secondary: #ffd43b;
+  --color-secondary-content: #10271b;
+  --color-accent: #b7321f;
+  --color-accent-content: #ffffff;
+  --color-neutral: #0a5a33;
+  --color-neutral-content: #ffffff;
+
+  --color-info: #1d5f8a;
+  --color-info-content: #ffffff;
+  --color-success: #0f7a46;
+  --color-success-content: #ffffff;
+  --color-warning: #ffd43b;
+  --color-warning-content: #10271b;
+  --color-error: #b7321f;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.75rem;
+  --radius-field: 1rem;
+  --radius-box: 1.5rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Buttons of the shop are pills, except where they are joined to a field. Outside of all layers,
+   because the buttons of daisyUI are in the last one. */
+[data-theme='greenbasket-shop'] .btn:not(.join-item) {
+  border-radius: 999px;
+  /* Large enough for a thumb. */
+  min-height: 2.75rem;
+}
+
+/* The bright green of the header and the first screen. The focus ring must stand out on it. */
+@utility surface-leaf {
+  background-color: var(--color-primary);
+  color: var(--color-primary-content);
+
+  & :focus-visible {
+    outline-color: var(--color-primary-content);
+  }
+}
+
+/* A horizontal row that people swipe. Its children decide their own width. */
+@utility swipe-row {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+
+  & > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
+}
+
+@keyframes drop-into-bag {
+  from {
+    translate: 0 -45%;
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+
+@keyframes bump {
+  40% {
+    scale: 1.04 0.96;
+  }
+  70% {
+    scale: 0.98 1.02;
+  }
+}
+
+@theme {
+  /* Print on the paper bag. */
+  --color-kraft-ink: #3d2204;
+  /* Light behind the bag. */
+  --color-leaf-light: #1c9a5b;
+
+  --animate-drop-into-bag: drop-into-bag 0.35s cubic-bezier(0.3, 1.5, 0.6, 1);
+  --animate-arrive: arrive 0.5s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+  --animate-bump: bump 0.4s;
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@theme {
+  --animate-sheet-up: sheet-up 0.25s ease-out;
+  --animate-sheet-in: sheet-in 0.25s ease-out;
+}

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './shop-theme.css';
 
 @plugin 'daisyui' {
   themes: false;
@@ -42,6 +43,7 @@
 }
 
 @theme {
+  --font-shop: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   /* Only for the greeting and key figures. */
   --font-figure: 'Newsreader Variable', 'Figtree Variable', serif;
