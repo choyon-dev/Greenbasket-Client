@@ -15,6 +15,7 @@ import {
   getCheckoutDefaults,
   type CheckoutFormValues,
 } from '@/features/checkout/checkout-form';
+import { useCart } from '@/features/cart/use-cart';
 import { CouponField } from '@/features/checkout/coupon-field';
 import { OrderSummary } from '@/features/checkout/order-summary';
 import { startPayment } from '@/features/checkout/payment-api';
@@ -84,7 +85,11 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
   const { data: store } = useStore();
   const [couponCode, setCouponCode] = useState<string | null>(null);
   const isCartMoving = useIsCartMoving();
-  const quote = useQuote(couponCode, { enabled: !isCartMoving });
+  const { data: cart } = useCart();
+  const isCartEmpty = cart?.items.length === 0;
+  const quote = useQuote(couponCode, {
+    enabled: !isCartMoving && cart !== undefined && !isCartEmpty,
+  });
   const placeOrder = usePlaceOrder();
   const saveDetails = useSaveDeliveryDetails();
   const [isLeaving, setIsLeaving] = useState(false);
@@ -95,7 +100,10 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
   });
   const paymentMethod = useWatch({ control, name: 'paymentMethod' });
 
-  if (quote.error instanceof ApiError && quote.error.code === 'CART_EMPTY') {
+  if (
+    (isCartEmpty && !isCartMoving) ||
+    (quote.error instanceof ApiError && quote.error.code === 'CART_EMPTY')
+  ) {
     return <Navigate to="/cart" replace />;
   }
   if (quote.error) {

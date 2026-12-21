@@ -7,11 +7,14 @@ interface Picture {
   isCutout: boolean;
 }
 
-/** The picture without background first, as on the rest of the shop, then the photos. */
+/**
+ * The picture without background first, as on the rest of the shop, then the photos. A file that
+ * serves as both shows once.
+ */
 function getPictures({ cutoutUrl, images }: Product): Picture[] {
   return [
     ...(cutoutUrl ? [{ url: cutoutUrl, isCutout: true }] : []),
-    ...images.map(({ url }) => ({ url, isCutout: false })),
+    ...images.filter(({ url }) => url !== cutoutUrl).map(({ url }) => ({ url, isCutout: false })),
   ];
 }
 
