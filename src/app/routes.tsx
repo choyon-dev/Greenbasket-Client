@@ -217,6 +217,12 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: 'shop/*', ...lazyPage(() => import('@/pages/shop-page'), 'ShopPage') },
           { path: 'cart', ...lazyPage(() => import('@/pages/cart-page'), 'CartPage') },
+          { path: 'blog', ...lazyPage(() => import('@/pages/blog-page'), 'BlogPage') },
+          { path: 'blog/:slug', ...lazyPage(() => import('@/pages/post-page'), 'PostPage') },
+          {
+            path: 'pages/:slug',
+            ...lazyPage(() => import('@/pages/content-page'), 'ContentPage'),
+          },
           {
             path: 'products/:slug',
             ...lazyPage(() => import('@/pages/product-page'), 'ProductPage'),

@@ -1,4 +1,5 @@
 import type { HomeSection } from '@/features/content/use-home-page';
+import { AssistantSection } from './assistant-section';
 import { FeaturedSection } from './featured-section';
 import { OffersSection } from './offers-section';
 import { ReviewsSection } from './reviews-section';
@@ -19,7 +20,6 @@ export function HomeSectionView({ section }: { section: HomeSection }) {
     case 'reviews':
       return <ReviewsSection heading={heading} items={section.items} summary={section.summary} />;
     case 'assistant':
-      // Follows together with the chat (step S10 of the shop plan).
-      return null;
+      return <AssistantSection heading={heading} items={section.items} />;
   }
 }

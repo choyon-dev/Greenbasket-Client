@@ -1,6 +1,8 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { MessageRegion } from '@/components/message-region';
+import { AssistantButton } from '@/features/assistant/assistant-button';
+import { AssistantProvider } from '@/features/assistant/assistant-context';
 import { CartPanel } from '@/features/cart/cart-panel';
 import { useGuestCartSync } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
@@ -20,24 +22,27 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
   useMergeGuestCart();
 
   return (
-    <div
-      data-theme="greenbasket-shop"
-      data-aisle={ground?.colour}
-      className="flex min-h-dvh flex-col bg-base-100 font-shop text-base-content"
-    >
-      <a href="#main" className="btn btn-primary absolute top-2 left-2 z-50 not-focus:sr-only">
-        Skip to content
-      </a>
-      <ApiStatusBanner />
-      <ShopHeader ground={ground} />
-      <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-        {children ?? <Outlet context={context} />}
-      </main>
-      <ShopFooter />
-      <BottomBar />
-      <MessageRegion />
-      {cartPanel.isOpen && <CartPanel onClose={cartPanel.close} />}
-      <ScrollRestoration />
-    </div>
+    <AssistantProvider>
+      <div
+        data-theme="greenbasket-shop"
+        data-aisle={ground?.colour}
+        className="flex min-h-dvh flex-col bg-base-100 font-shop text-base-content"
+      >
+        <a href="#main" className="btn btn-primary absolute top-2 left-2 z-50 not-focus:sr-only">
+          Skip to content
+        </a>
+        <ApiStatusBanner />
+        <ShopHeader ground={ground} />
+        <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+          {children ?? <Outlet context={context} />}
+        </main>
+        <ShopFooter />
+        <BottomBar />
+        <MessageRegion />
+        {cartPanel.isOpen && <CartPanel onClose={cartPanel.close} />}
+        <AssistantButton />
+        <ScrollRestoration />
+      </div>
+    </AssistantProvider>
   );
 }
