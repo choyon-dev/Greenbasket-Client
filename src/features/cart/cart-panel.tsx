@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'motion/react';
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorNotice } from '@/components/error-notice';
@@ -37,9 +38,11 @@ function CartContent({ onClose }: { onClose: () => void }) {
   return (
     <>
       <ul className="flex-1">
-        {cart.items.map((item) => (
-          <CartLine key={item.productId} item={item} />
-        ))}
+        <AnimatePresence initial={false}>
+          {cart.items.map((item) => (
+            <CartLine key={item.productId} item={item} />
+          ))}
+        </AnimatePresence>
       </ul>
       <div className="sticky bottom-0 -mx-5 flex flex-col gap-2 bg-base-100 px-5 pt-4">
         {freeDelivery && (

@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { Link } from 'react-router';
 import { getProductPath } from '@/features/catalogue/catalogue-api';
 import { ProductPicture } from '@/features/catalogue/product-picture';
@@ -18,7 +19,12 @@ export function CartLine({ item, isLarge = false }: { item: CartItem; isLarge?: 
   const issueText = getIssueText(item);
 
   return (
-    <li
+    // A row that arrives slides in; one that leaves slides out, and the others close the gap.
+    <m.li
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -24 }}
       className={`grid items-center gap-x-3 gap-y-2 border-b border-base-300 ${isLarge ? 'grid-cols-[4.5rem_1fr_auto] py-4 sm:grid-cols-[6rem_1fr_auto] sm:gap-x-5' : 'grid-cols-[3.5rem_1fr_auto] py-3'}`}
     >
       <ProductPicture
@@ -54,6 +60,6 @@ export function CartLine({ item, isLarge = false }: { item: CartItem; isLarge?: 
           Remove
         </button>
       </div>
-    </li>
+    </m.li>
   );
 }

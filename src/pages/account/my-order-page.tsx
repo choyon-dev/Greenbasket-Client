@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
@@ -83,13 +84,18 @@ export function MyOrderPage() {
         {order ? (
           <div className="flex flex-col gap-5">
             {isNew && (
-              <div role="status" className="rounded-box bg-tint-mint p-4">
+              <m.div
+                role="status"
+                initial={{ opacity: 0, scale: 0.96 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="rounded-box bg-tint-mint p-4"
+              >
                 <p className="text-xl font-bold">Order placed</p>
                 <p>
                   Thank you. We will call {order.delivery.phone} if anything is unclear. You can
                   follow every step here.
                 </p>
-              </div>
+              </m.div>
             )}
             <h2 className="sr-only">Order details</h2>
             <div className="flex flex-wrap items-center gap-2">

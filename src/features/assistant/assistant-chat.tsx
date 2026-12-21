@@ -1,4 +1,5 @@
 import { Send } from 'lucide-react';
+import { m } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Sheet } from '@/components/sheet';
@@ -40,7 +41,11 @@ function ProductRow({ product }: { product: Product }) {
 function Message({ message }: { message: ChatMessage }) {
   const isCustomer = message.from === 'customer';
   return (
-    <li className={`flex flex-col gap-2 ${isCustomer ? 'items-end' : 'items-start'}`}>
+    <m.li
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={`flex flex-col gap-2 ${isCustomer ? 'items-end' : 'items-start'}`}
+    >
       <p className="sr-only">{isCustomer ? 'You:' : 'Assistant:'}</p>
       {/* Plain text: nothing that the model writes becomes HTML or a link. */}
       <p
@@ -64,7 +69,7 @@ function Message({ message }: { message: ChatMessage }) {
           ))}
         </ul>
       )}
-    </li>
+    </m.li>
   );
 }
 
