@@ -2,53 +2,10 @@ import { Link } from 'react-router';
 import { EmptyState } from '@/components/empty-state';
 import { ErrorNotice } from '@/components/error-notice';
 import { Sheet } from '@/components/sheet';
-import { getProductPath } from '@/features/catalogue/catalogue-api';
-import { ProductPicture } from '@/features/catalogue/product-picture';
 import { formatTaka } from '@/lib/format';
-import type { CartItem } from './cart';
+import { CartLine } from './cart-line';
 import { ProgressBar, useFreeDelivery } from './free-delivery';
-import { QuantityControl } from './quantity-control';
-import { useCart, useCartActions } from './use-cart';
-
-function getIssueText({ issue, availableStock }: CartItem): string | null {
-  if (issue === null) return null;
-  if (issue === 'unavailable') return 'Not sold any more';
-  return availableStock === 0 ? 'Sold out' : `Only ${availableStock} left`;
-}
-
-function CartLine({ item }: { item: CartItem }) {
-  const { remove } = useCartActions();
-  const issueText = getIssueText(item);
-
-  return (
-    <li className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-3 gap-y-2 border-b border-base-300 py-3">
-      <ProductPicture imageUrl={item.imageUrl} cutoutUrl={item.cutoutUrl} className="size-14" />
-      <div className="min-w-0">
-        <Link to={getProductPath(item.slug)} className="font-semibold hover:underline">
-          {item.name}
-        </Link>
-        <p className="text-sm text-base-content/75">
-          {item.unit}, {formatTaka(item.unitPrice)}
-        </p>
-        {issueText && <p className="text-sm font-semibold text-error">{issueText}</p>}
-      </div>
-      <p className="self-start pt-0.5 text-right font-semibold tabular-nums">
-        {formatTaka(item.lineTotal)}
-      </p>
-      <div className="col-span-2 col-start-2 flex items-center justify-between gap-3">
-        {item.issue === 'unavailable' ? <span /> : <QuantityControl product={item} tone="quiet" />}
-        <button
-          type="button"
-          aria-label={`Remove ${item.name}`}
-          className="min-h-11 cursor-pointer px-1 text-sm underline underline-offset-4"
-          onClick={() => remove(item)}
-        >
-          Remove
-        </button>
-      </div>
-    </li>
-  );
-}
+import { useCart } from './use-cart';
 
 function CartContent({ onClose }: { onClose: () => void }) {
   const { data: cart, error, refetch } = useCart();
@@ -101,6 +58,13 @@ function CartContent({ onClose }: { onClose: () => void }) {
           <span>Products</span>
           <span className="tabular-nums">{formatTaka(cart.itemsSubtotal)}</span>
         </p>
+        {/*
+          Takes the place of the open panel in the history, which closes it. Back then leads to the
+          page without the panel.
+        */}
+        <Link to="/cart" replace className="btn mt-1 btn-primary">
+          View cart and delivery
+        </Link>
       </div>
     </>
   );

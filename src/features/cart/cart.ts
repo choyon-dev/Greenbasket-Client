@@ -22,6 +22,13 @@ export const cartSchema = z.object({
   itemCount: z.number(),
   itemsSubtotal: z.number(),
   productSavings: z.number(),
+  /**
+   * Both follow the rule of the store, so only the server knows them. They are null while a change
+   * waits for its answer.
+   */
+  deliveryCharge: z.number().nullable(),
+  /** Before a coupon, which is chosen at checkout. */
+  estimatedTotal: z.number().nullable(),
   canCheckout: z.boolean(),
 });
 
@@ -36,6 +43,8 @@ export const EMPTY_CART: Cart = {
   itemCount: 0,
   itemsSubtotal: 0,
   productSavings: 0,
+  deliveryCharge: 0,
+  estimatedTotal: 0,
   canCheckout: false,
 };
 
@@ -83,6 +92,8 @@ export function withQuantity(cart: Cart, product: CartProduct, quantity: number)
     itemCount: sum(remaining.map((item) => item.quantity)),
     itemsSubtotal: sum(payable.map(({ lineTotal }) => lineTotal)),
     productSavings: sum(payable.map((item) => item.regularPrice * item.quantity - item.lineTotal)),
+    deliveryCharge: null,
+    estimatedTotal: null,
     canCheckout: remaining.length > 0 && remaining.every(({ issue }) => issue === null),
   };
 }
