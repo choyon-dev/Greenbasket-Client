@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { PageHeader } from '@/components/page-header';
 import { FormSkeleton } from '@/components/skeletons';
@@ -59,9 +59,15 @@ function Cancellation({ order }: { order: CustomerOrderDetails }) {
   );
 }
 
+/** Set by checkout, so only the visit that placed the order says so. */
+interface OrderPageState {
+  isNew?: boolean;
+}
+
 export function MyOrderPage() {
   const { orderId = '' } = useParams();
   const { data: order, error, refetch } = useMyOrder(orderId);
+  const isNew = (useLocation().state as OrderPageState | null)?.isNew === true;
 
   return (
     <>
@@ -76,6 +82,15 @@ export function MyOrderPage() {
       <div className="max-w-3xl rounded-box bg-base-100 p-5 sm:p-6">
         {order ? (
           <div className="flex flex-col gap-5">
+            {isNew && (
+              <div role="status" className="rounded-box bg-tint-mint p-4">
+                <p className="text-xl font-bold">Order placed</p>
+                <p>
+                  Thank you. We will call {order.delivery.phone} if anything is unclear. You can
+                  follow every step here.
+                </p>
+              </div>
+            )}
             <h2 className="sr-only">Order details</h2>
             <div className="flex flex-wrap items-center gap-2">
               <OrderStatusLabel status={order.status} />

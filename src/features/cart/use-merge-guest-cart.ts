@@ -8,6 +8,9 @@ import { getCartKey, useCartOwner } from './use-cart';
 
 const MAX_RETRIES = 2;
 
+/** Pages that need the merged cart, such as checkout, wait while this runs. */
+export const MERGE_KEY = ['cart', 'merge'];
+
 async function reportSkipped(productIds: string[]): Promise<void> {
   const names = await fetchProductNames(productIds);
   const unnamed = productIds.length - names.length;
@@ -24,6 +27,7 @@ export function useMergeGuestCart(): void {
   const { customerId } = useCartOwner();
 
   const { mutate } = useMutation({
+    mutationKey: MERGE_KEY,
     mutationFn: async (owner: string) => ({
       ...(await mergeGuestCart(readGuestCart())),
       cartKey: getCartKey(owner),

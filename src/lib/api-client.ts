@@ -55,6 +55,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   signal?: AbortSignal;
+  /** Such as the key that makes a repeated order request safe. */
+  headers?: Record<string, string>;
 }
 
 /** Files travel as a form, for which the browser sets the header itself. Everything else is JSON. */
@@ -67,15 +69,17 @@ function encodeBody(body: unknown): Pick<RequestInit, 'headers' | 'body'> {
 /** Sends a request and turns every failure into an `ApiError`. */
 async function request(
   path: `/${string}`,
-  { method = 'GET', body, signal }: RequestOptions,
+  { method = 'GET', body, signal, headers }: RequestOptions,
 ): Promise<Response> {
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
 
   let response: Response;
   try {
+    const encoded = encodeBody(body);
     response = await fetch(`${API_BASE}${path}`, {
       method,
-      ...encodeBody(body),
+      ...encoded,
+      headers: { ...encoded.headers, ...headers },
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
   } catch (error) {
