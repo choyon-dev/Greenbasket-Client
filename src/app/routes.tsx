@@ -216,6 +216,10 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'shop', ...lazyPage(() => import('@/pages/shop-page'), 'ShopPage') },
+          {
+            path: 'products/:slug',
+            ...lazyPage(() => import('@/pages/product-page'), 'ProductPage'),
+          },
           accountRoutes,
           {
             element: <RequireRole role="customer" />,

@@ -72,10 +72,26 @@ export function useProducts(filters: ProductFilters, { enabled = true } = {}) {
 
 export const getProductPath = (slug: string) => `/products/${slug}`;
 
-const productDetailsSchema = z.object({ product: productSchema });
+const productDetailsSchema = z.object({
+  product: productSchema,
+  /** In stock, from the same aisle. */
+  related: z.array(productSchema),
+});
+
+export type ProductDetails = z.infer<typeof productDetailsSchema>;
+
+export const fetchProductDetails = (slugOrId: string, signal?: AbortSignal) =>
+  apiRequest(`/products/${slugOrId}`, { schema: productDetailsSchema, signal });
 
 /** Also finds a product by its ID. */
 export async function fetchProduct(slugOrId: string): Promise<Product> {
-  const { product } = await apiRequest(`/products/${slugOrId}`, { schema: productDetailsSchema });
+  const { product } = await fetchProductDetails(slugOrId);
   return product;
+}
+
+export function useProductDetails(slug: string) {
+  return useQuery({
+    queryKey: ['catalogue', 'product', slug],
+    queryFn: ({ signal }) => fetchProductDetails(slug, signal),
+  });
 }
