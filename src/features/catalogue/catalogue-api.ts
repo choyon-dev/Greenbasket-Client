@@ -47,9 +47,15 @@ export function useCategories() {
   });
 }
 
+/** As the server reads them: prices in paisa, flags as `'true'`. */
 export interface ProductFilters {
   search?: string;
   category?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: 'true';
+  discounted?: 'true';
+  sort?: 'newest' | 'price_asc' | 'price_desc';
   page?: number;
   limit?: number;
 }

@@ -1,6 +1,5 @@
 import { z } from 'zod';
-
-const PAISA_PER_TAKA = 100;
+import { PAISA_PER_TAKA } from './format';
 
 /** Text such as "120" or "120.50" in taka, converted to whole paisa. */
 export const takaSchema = z

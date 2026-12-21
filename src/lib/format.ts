@@ -1,4 +1,4 @@
-const PAISA_PER_TAKA = 100;
+export const PAISA_PER_TAKA = 100;
 const DHAKA = 'Asia/Dhaka';
 
 const takaFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });

@@ -18,6 +18,8 @@ interface ProductCardProps {
   headingLevel?: 'h2' | 'h3';
   /** Leave it out where the category is clear already, as in an aisle. */
   showsCategory?: boolean;
+  /** A smaller picture on a phone, for two cards side by side. */
+  isCompact?: boolean;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export function ProductCard({
   surface = 'tint',
   headingLevel: Heading = 'h3',
   showsCategory = surface === 'tint',
+  isCompact = false,
   className = '',
 }: ProductCardProps) {
   const { data: categories } = useCategories();
@@ -44,7 +47,7 @@ export function ProductCard({
       <ProductPicture
         imageUrl={product.images[0]?.url ?? null}
         cutoutUrl={product.cutoutUrl}
-        className={`-mt-14 mb-3 size-36 self-center drop-shadow-[0_0.75rem_0.6rem_rgb(0_0_0/0.22)] transition-transform duration-200 group-hover:-translate-y-2 ${stock === 0 ? 'opacity-50' : ''}`}
+        className={`mb-3 self-center ${isCompact ? '-mt-10 size-28 sm:-mt-14 sm:size-36' : '-mt-14 size-36'} drop-shadow-[0_0.75rem_0.6rem_rgb(0_0_0/0.22)] transition-transform duration-200 group-hover:-translate-y-2 ${stock === 0 ? 'opacity-50' : ''}`}
       />
       <div className="absolute top-2 left-2">
         <DiscountLabel product={product} />
