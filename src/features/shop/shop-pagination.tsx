@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { getPageNumbers, writeShopFilters, type ShopFilters } from './shop-filters';
+import { getPageNumbers, getShopHref, type ShopFilters } from './shop-filters';
 
 const STEP = 'btn btn-circle size-11 btn-ghost';
 
@@ -14,8 +14,7 @@ export function ShopPagination({
 }) {
   if (totalPages <= 1) return null;
   const { page } = filters;
-  const getPath = (number: number) =>
-    `?${writeShopFilters({ ...filters, page: number }).toString()}`;
+  const getPath = (number: number) => getShopHref({ ...filters, page: number });
 
   return (
     <nav aria-label="Pages" className="flex items-center justify-center gap-1">

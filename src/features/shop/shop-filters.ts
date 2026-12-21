@@ -18,6 +18,7 @@ export const SHOP_PAGE_SIZE = 24;
 /** What the address of the shop says. Prices are whole taka, as people type them. */
 export interface ShopFilters {
   search: string;
+  /** The place of the category in the tree, such as `rice-grains/rice`: the path after /shop. */
   category?: string;
   minPrice?: number;
   maxPrice?: number;
@@ -36,7 +37,6 @@ const flagSchema = z
 /** An address that someone typed or changed never breaks the page: a wrong value is left out. */
 const addressSchema = z.object({
   search: z.string().trim().max(100).catch('').default(''),
-  category: z.string().trim().min(1).max(100).optional().catch(undefined),
   minPrice: takaSchema,
   maxPrice: takaSchema,
   inStock: flagSchema,
@@ -48,10 +48,21 @@ const addressSchema = z.object({
   page: z.coerce.number().int().min(1).catch(1).default(1),
 });
 
-export function readShopFilters(params: URLSearchParams): ShopFilters {
-  const filters = addressSchema.parse(
+const pathSchema = z
+  .string()
+  .regex(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/)
+  .optional()
+  .catch(undefined);
+
+/** `categoryPath` is the part of the address after /shop/, without slashes around it. */
+export function readShopFilters(params: URLSearchParams, categoryPath?: string): ShopFilters {
+  const parsed = addressSchema.parse(
     Object.fromEntries([...params].filter(([, value]) => value !== '')),
   );
+  const filters = {
+    ...parsed,
+    category: pathSchema.parse(categoryPath?.replace(/^\/|\/$/g, '') || undefined),
+  };
   // Prices the wrong way round still mean the range between them.
   if (
     filters.minPrice !== undefined &&
@@ -63,11 +74,10 @@ export function readShopFilters(params: URLSearchParams): ShopFilters {
   return filters;
 }
 
-/** Leaves out what is the default, so the address stays short. */
+/** The query of the address. It leaves out the defaults, so the address stays short. */
 export function writeShopFilters(filters: ShopFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.search) params.set('search', filters.search);
-  if (filters.category) params.set('category', filters.category);
   if (filters.minPrice !== undefined) params.set('minPrice', String(filters.minPrice));
   if (filters.maxPrice !== undefined) params.set('maxPrice', String(filters.maxPrice));
   if (filters.inStock) params.set('inStock', 'true');
@@ -75,6 +85,12 @@ export function writeShopFilters(filters: ShopFilters): URLSearchParams {
   if (filters.sort !== DEFAULT_SORT) params.set('sort', filters.sort);
   if (filters.page > 1) params.set('page', String(filters.page));
   return params;
+}
+
+/** The whole address: the category in the path, the other filters in the query. */
+export function getShopHref(filters: ShopFilters): string {
+  const query = writeShopFilters(filters).toString();
+  return `/shop${filters.category ? `/${filters.category}` : ''}${query ? `?${query}` : ''}`;
 }
 
 /** Any change to what the list shows starts again at its first page. */
@@ -108,27 +124,39 @@ export function hasAnyFilter(filters: ShopFilters): boolean {
   return countPanelFilters(filters) > 0 || filters.search !== '';
 }
 
+interface KnownCategory {
+  slug: string;
+  path: string;
+}
+
 /**
- * An old link may name an aisle that the shop no longer has. Then the list shows every aisle, and
- * the page says why. `slugs` is undefined while the aisles load.
+ * Finds the category of the address among those the shop shows. The last slug decides, because
+ * slugs are unique: an address from before a move, or an old `?category=` link (`legacySlug`), gives
+ * `movedTo`, the right path. A category that the shop no longer has leaves the list unfiltered, and
+ * the page says why. `categories` is undefined while they load.
  */
-export function leaveOutMissingAisle(
+export function findAisle(
   filters: ShopFilters,
-  slugs: string[] | undefined,
-): { filters: ShopFilters; isAisleMissing: boolean } {
-  const isAisleMissing =
-    filters.category !== undefined && slugs !== undefined && !slugs.includes(filters.category);
-  return {
-    filters: isAisleMissing ? { ...filters, category: undefined } : filters,
-    isAisleMissing,
-  };
+  legacySlug: string | undefined,
+  categories: KnownCategory[] | undefined,
+): { filters: ShopFilters; isAisleMissing: boolean; movedTo?: string } {
+  const slug = legacySlug ?? filters.category?.split('/').at(-1);
+  if (slug === undefined || categories === undefined) return { filters, isAisleMissing: false };
+  const found = categories.find((category) => category.slug === slug);
+  if (!found) return { filters: { ...filters, category: undefined }, isAisleMissing: true };
+  const placed = { ...filters, category: found.path };
+  return found.path === filters.category && !legacySlug
+    ? { filters, isAisleMissing: false }
+    : { filters: placed, isAisleMissing: false, movedTo: getShopHref(placed) };
 }
 
 /** What the server reads: prices in paisa. */
 export function toProductQuery(filters: ShopFilters): ProductFilters {
-  const { minPrice, maxPrice, inStock, discounted, ...rest } = filters;
+  const { minPrice, maxPrice, inStock, discounted, category, ...rest } = filters;
   return {
     ...rest,
+    // The server finds a category by its slug, and includes everything inside it.
+    category: category?.split('/').at(-1),
     limit: SHOP_PAGE_SIZE,
     minPrice: minPrice === undefined ? undefined : minPrice * PAISA_PER_TAKA,
     maxPrice: maxPrice === undefined ? undefined : maxPrice * PAISA_PER_TAKA,

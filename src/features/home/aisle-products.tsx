@@ -1,9 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
+import { getCategoryPath } from '@/features/catalogue/category-tree';
 import { ProductCard } from '@/features/catalogue/product-card';
 import type { Aisle } from '@/features/content/use-home-page';
-
-const getAislePath = (slug: string) => `/shop?category=${slug}`;
 
 /** The other products of the aisle, and the way to all of them. */
 export function AisleProducts({ aisle }: { aisle: Aisle }) {
@@ -27,7 +26,7 @@ export function AisleProducts({ aisle }: { aisle: Aisle }) {
         ))}
         <li className="max-xl:hidden">
           <Link
-            to={getAislePath(category.slug)}
+            to={getCategoryPath(category.path)}
             className="flex h-full min-h-40 surface-aisle-chip flex-col justify-between gap-4 rounded-box p-4 focus-visible:-outline-offset-4"
           >
             <span className="font-title text-3xl leading-none font-black">
@@ -39,7 +38,7 @@ export function AisleProducts({ aisle }: { aisle: Aisle }) {
       </ul>
       <div className="mt-5 px-4 sm:px-6 xl:hidden">
         <Link
-          to={getAislePath(category.slug)}
+          to={getCategoryPath(category.path)}
           className="flex min-h-13 surface-aisle-chip items-center justify-between rounded-box px-5 text-lg font-semibold focus-visible:-outline-offset-4"
         >
           Shop all {category.name}

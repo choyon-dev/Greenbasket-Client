@@ -10,7 +10,6 @@ interface FilterPanelProps {
 
 interface FullPanelProps extends FilterPanelProps {
   categories: Category[];
-  layout: 'side' | 'sheet';
 }
 
 const WHOLE_TAKA = /^\d{1,7}$/;
@@ -121,16 +120,10 @@ function Toggle({
 }
 
 /** Aisle, price, stock and offer: on the side on a computer, in a sheet on a phone. */
-export function FilterPanel({ filters, onChange, categories, layout }: FullPanelProps) {
+export function FilterPanel({ filters, onChange, categories }: FullPanelProps) {
   return (
     <div className="flex flex-col gap-6">
-      {categories.length > 0 && (
-        <AisleFilter
-          categories={categories}
-          filters={filters}
-          layout={layout === 'side' ? 'list' : 'chips'}
-        />
-      )}
+      {categories.length > 0 && <AisleFilter categories={categories} filters={filters} />}
       {/* A new form when the address changes, so that it shows the prices in use. */}
       <PriceFilter
         key={`${filters.minPrice}-${filters.maxPrice}`}

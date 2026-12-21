@@ -215,7 +215,7 @@ export const routes: RouteObject[] = [
         element: <PublicLayout />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: 'shop', ...lazyPage(() => import('@/pages/shop-page'), 'ShopPage') },
+          { path: 'shop/*', ...lazyPage(() => import('@/pages/shop-page'), 'ShopPage') },
           { path: 'cart', ...lazyPage(() => import('@/pages/cart-page'), 'CartPage') },
           {
             path: 'products/:slug',

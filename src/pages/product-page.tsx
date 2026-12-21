@@ -9,6 +9,7 @@ import {
   type Category,
   type Product,
 } from '@/features/catalogue/catalogue-api';
+import { getAncestors, getCategoryPath } from '@/features/catalogue/category-tree';
 import { ProductCard } from '@/features/catalogue/product-card';
 import { ProductBuyBox } from '@/features/product/product-buy-box';
 import { ProductGallery } from '@/features/product/product-gallery';
@@ -18,13 +19,24 @@ import { useGround } from '@/layouts/shop/ground';
 import { ApiError } from '@/lib/api-client';
 
 const WIDTH = 'mx-auto w-full max-w-[86rem] px-4 sm:px-6';
-const getAislePath = (slug: string) => `/shop?category=${slug}`;
 
-function Breadcrumb({ product, category }: { product: Product; category: Category | undefined }) {
+interface BreadcrumbProps {
+  product: Product;
+  category: Category | undefined;
+  categories: Category[];
+}
+
+/** Home, the shop, and every category from the top of the tree down to the one of the product. */
+function Breadcrumb({ product, category, categories }: BreadcrumbProps) {
   const steps = [
     { label: 'Home', to: '/' },
     { label: 'Shop', to: '/shop' },
-    ...(category ? [{ label: category.name, to: getAislePath(category.slug) }] : []),
+    ...(category ? [...getAncestors(category, categories), category] : []).map(
+      ({ name, path }) => ({
+        label: name,
+        to: getCategoryPath(path),
+      }),
+    ),
   ];
   return (
     <nav aria-label="Breadcrumb">
@@ -60,7 +72,7 @@ function RelatedProducts({ products, category }: { products: Product[]; category
           More from {category.name}
         </h2>
         <Link
-          to={getAislePath(category.slug)}
+          to={getCategoryPath(category.path)}
           className="inline-flex min-h-11 items-center gap-2 text-lg font-semibold underline-offset-4 hover:underline"
         >
           Shop all {category.name}
@@ -132,7 +144,7 @@ export function ProductPage() {
         className={`pb-10 lg:pb-16 ${category ? 'surface-aisle' : 'bg-base-200'}`}
       >
         <div className={WIDTH}>
-          <Breadcrumb product={product} category={category} />
+          <Breadcrumb product={product} category={category} categories={categories ?? []} />
           <div className="mt-4 grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <ProductGallery product={product} />
             <ProductBuyBox product={product} category={category} />

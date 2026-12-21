@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { useCategories } from '@/features/catalogue/catalogue-api';
+import { getCategoryPath } from '@/features/catalogue/category-tree';
 import { useFooterPages } from '@/features/content/footer-pages';
 import { LargeWord } from '@/features/home/large-word';
 import { useStore } from '@/features/store/use-store';
@@ -10,16 +11,17 @@ import { useNavigation } from './navigation';
 const LINK = 'inline-flex min-h-11 items-center underline-offset-4 hover:underline lg:min-h-9';
 const LIST = 'flex flex-col';
 
-/** The categories, each with a dot in its own colour. */
+/** The main categories, each with a dot in its own colour. Their pages lead further in. */
 function AisleLinks() {
-  const { data: categories = [] } = useCategories();
+  const { data: all = [] } = useCategories();
+  const categories = all.filter(({ parentId }) => parentId === null);
   if (categories.length === 0) return null;
   return (
     <FooterGroup title="Aisles">
       <ul className={LIST}>
-        {categories.map(({ id, name, slug, colour }) => (
+        {categories.map(({ id, name, path, colour }) => (
           <li key={id}>
-            <Link to={`/shop?category=${slug}`} className={`${LINK} gap-2.5`}>
+            <Link to={getCategoryPath(path)} className={`${LINK} gap-2.5`}>
               <span
                 aria-hidden="true"
                 data-aisle={colour}

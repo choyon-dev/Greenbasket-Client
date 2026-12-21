@@ -1,65 +1,81 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import type { Category } from '@/features/catalogue/catalogue-api';
-import { changeShopFilters, writeShopFilters, type ShopFilters } from './shop-filters';
+import { changeShopFilters, getShopHref, type ShopFilters } from './shop-filters';
 
 interface AisleFilterProps {
-  /** The active categories, as the dashboard keeps them. */
+  /** The categories that the shop shows, as the dashboard keeps them. */
   categories: Category[];
   filters: ShopFilters;
-  /** A list on the side of a computer, chips that wrap in the sheet of a phone. */
-  layout: 'list' | 'chips';
 }
 
-const LAYOUTS = {
-  list: {
-    list: 'flex flex-col',
-    link: 'min-h-11 rounded-field px-3 aria-[current=page]:bg-base-200',
-  },
-  chips: {
-    list: 'flex flex-wrap gap-2',
-    link: 'min-h-11 rounded-full bg-base-200 px-4 aria-[current=page]:bg-base-content aria-[current=page]:text-base-100',
-  },
-};
+const LINK =
+  'flex min-h-11 items-center gap-2.5 rounded-field px-3 font-semibold aria-[current=page]:bg-base-200 aria-[current=page]:font-bold';
+
+/** True for the open category and every category above it. */
+const isOnOpenWay = (path: string, openPath: string | undefined) =>
+  openPath !== undefined && (openPath === path || openPath.startsWith(`${path}/`));
+
+function Branch({
+  parentId,
+  categories,
+  filters,
+}: {
+  parentId: string | null;
+  categories: Category[];
+  filters: ShopFilters;
+}) {
+  const children = categories.filter((category) => category.parentId === parentId);
+  if (children.length === 0) return null;
+  return (
+    <ul
+      className={
+        parentId === null ? 'flex flex-col' : 'ml-4 flex flex-col border-l border-base-300 pl-2'
+      }
+    >
+      {children.map(({ id, name, path, colour }) => (
+        <li key={id} data-aisle={colour}>
+          <Link
+            to={getShopHref(changeShopFilters(filters, { category: path }))}
+            aria-current={filters.category === path ? 'page' : undefined}
+            className={LINK}
+            preventScrollReset
+          >
+            <span aria-hidden="true" className="size-3 shrink-0 rounded-full bg-(--aisle-ground)" />
+            {name}
+          </Link>
+          {/* Only the branch of the open category unfolds. */}
+          {isOnOpenWay(path, filters.category) && (
+            <Branch parentId={id} categories={categories} filters={filters} />
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /**
- * One link for every aisle, so each has its own address. Only the categories that the server sends
- * show here: an aisle switched off or deleted in the dashboard is gone.
+ * The tree of categories, with one link for each, so each has its own address. An aisle that the
+ * dashboard switched off or deleted is gone, with everything inside it.
  */
-export function AisleFilter({ categories, filters, layout }: AisleFilterProps) {
+export function AisleFilter({ categories, filters }: AisleFilterProps) {
   // The panel shows twice on a page: on the side and in the sheet.
   const headingId = useId();
-  const styles = LAYOUTS[layout];
-  const getPath = (category: string | undefined) =>
-    `?${writeShopFilters(changeShopFilters(filters, { category })).toString()}`;
-  const aisles = [
-    { key: 'all', slug: undefined, name: 'All aisles', colour: undefined },
-    ...categories.map(({ id, slug, name, colour }) => ({ key: id, slug, name, colour })),
-  ];
-
   return (
     <nav aria-labelledby={headingId}>
       <h2 id={headingId} className="mb-2 font-bold">
         Aisles
       </h2>
-      <ul className={styles.list}>
-        {aisles.map(({ key, slug, name, colour }) => (
-          <li key={key} data-aisle={colour}>
-            <Link
-              to={getPath(slug)}
-              aria-current={filters.category === slug ? 'page' : undefined}
-              className={`flex items-center gap-2.5 font-semibold aria-[current=page]:font-bold ${styles.link}`}
-              preventScrollReset
-            >
-              <span
-                aria-hidden="true"
-                className={`size-3 shrink-0 rounded-full ${colour ? 'bg-(--aisle-ground)' : 'border-2 border-current'}`}
-              />
-              {name}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <Link
+        to={getShopHref(changeShopFilters(filters, { category: undefined }))}
+        aria-current={filters.category === undefined ? 'page' : undefined}
+        className={LINK}
+        preventScrollReset
+      >
+        <span aria-hidden="true" className="size-3 shrink-0 rounded-full border-2 border-current" />
+        All aisles
+      </Link>
+      <Branch parentId={null} categories={categories} filters={filters} />
     </nav>
   );
 }
