@@ -5,17 +5,23 @@ import { apiRequest } from '@/lib/api-client';
 
 const WAITING_INTERVAL_MS = 4_000;
 
-/** Opens the payment page of the provider. Card details are entered only there. */
+/**
+ * Opens the payment page of the provider. Card details are entered only there, never in the shop.
+ * The browser leaves the shop, so nothing after this runs.
+ */
+export async function startPayment(orderId: string): Promise<void> {
+  const { paymentUrl } = await apiRequest('/payments/start', {
+    method: 'POST',
+    body: { orderId },
+    schema: z.object({ paymentUrl: z.url({ protocol: /^https$/ }) }),
+  });
+  window.location.assign(paymentUrl);
+}
+
 export function useStartPayment(orderId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      apiRequest('/payments/start', {
-        method: 'POST',
-        body: { orderId },
-        schema: z.object({ paymentUrl: z.url({ protocol: /^https$/ }) }),
-      }),
-    onSuccess: ({ paymentUrl }) => window.location.assign(paymentUrl),
+    mutationFn: () => startPayment(orderId),
     onError: () => queryClient.invalidateQueries({ queryKey: ['account'] }),
   });
 }
