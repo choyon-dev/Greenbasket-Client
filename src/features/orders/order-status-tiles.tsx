@@ -9,6 +9,8 @@ interface OrderStatusTilesProps {
   current?: string;
   /** The list that a tile opens. */
   listPath?: string;
+  /** Leaves out statuses without orders, as a customer has few. */
+  isOnlyUsed?: boolean;
 }
 
 /** Counts per status. Each one opens the list of those orders. */
@@ -16,6 +18,7 @@ export function OrderStatusTiles({
   counts,
   current,
   listPath = '/admin/orders',
+  isOnlyUsed = false,
 }: OrderStatusTilesProps) {
   const tiles = [
     { value: '', label: 'All orders', count: counts.total },
@@ -24,11 +27,18 @@ export function OrderStatusTiles({
       label: ORDER_STATUS_LABELS[status],
       count: counts.byStatus[status],
     })),
-  ];
+  ].filter(({ value, count }) => !isOnlyUsed || value === '' || count > 0);
 
   return (
     <nav aria-label="Orders by status" className="@container">
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-box bg-base-300 @xl:grid-cols-4 @5xl:grid-cols-8">
+      <ul
+        className={`grid gap-px overflow-hidden rounded-box bg-base-300 ${
+          // A few tiles share the row instead of leaving empty cells.
+          isOnlyUsed
+            ? 'grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]'
+            : 'grid-cols-2 @xl:grid-cols-4 @5xl:grid-cols-8'
+        }`}
+      >
         {tiles.map(({ value, label, count }) => (
           <li key={label}>
             <Link

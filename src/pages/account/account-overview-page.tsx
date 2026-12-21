@@ -15,10 +15,10 @@ export function AccountOverviewPage() {
   return (
     <>
       <PageTitle title="My account" />
-      <h1 className="font-figure text-4xl sm:text-5xl">Hello, {user?.name.split(' ')[0]}</h1>
+      <h1>Hello, {user?.name.split(' ')[0]}</h1>
       {summary ? (
         <>
-          <OrderStatusTiles counts={summary.orders} listPath="/account/orders" />
+          <OrderStatusTiles counts={summary.orders} listPath="/account/orders" isOnlyUsed />
           <Card
             title="Recent orders"
             action={

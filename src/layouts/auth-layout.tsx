@@ -1,62 +1,46 @@
-import {
-  Apple,
-  Banana,
-  Carrot,
-  Cherry,
-  Citrus,
-  Coffee,
-  Cookie,
-  Croissant,
-  Egg,
-  Fish,
-  Grape,
-  Milk,
-  Wheat,
-} from 'lucide-react';
 import { Link, Outlet } from 'react-router';
-import { Logo } from '@/features/store/logo';
+import { LargeWord } from '@/features/home/large-word';
+import { useStore } from '@/features/store/use-store';
 
-const SHELVES = [
-  [Carrot, Apple, Grape, Citrus],
-  [Milk, Egg, Croissant, Coffee],
-  [Fish, Wheat, Banana, Cherry, Cookie],
-];
-
-/** A stocked shelf. Decoration only, so it is hidden from screen readers and small screens. */
-function Shelves() {
-  return (
-    <div aria-hidden="true" className="flex w-full max-w-lg flex-col gap-12">
-      {SHELVES.map((goods, index) => (
-        <div key={index} className="flex items-end justify-around border-b-2 border-leaf/50 pb-3">
-          {goods.map((Icon, position) => (
-            <Icon
-              key={position}
-              strokeWidth={1.25}
-              className={position % 2 === 0 ? 'size-20 text-leaf' : 'size-16 text-neutral-content'}
-            />
-          ))}
-        </div>
-      ))}
-    </div>
-  );
-}
-
+/**
+ * Sign in, register and passwords, in the look of the shop: the form on the left, the store in its
+ * brand colour on the right of a computer. Everything in the panel comes from the store settings.
+ */
 export function AuthLayout() {
+  const { data: store } = useStore();
   return (
-    <div className="grid min-h-dvh bg-base-100 text-base-content lg:grid-cols-2">
-      <div className="flex flex-col px-6 py-8 sm:px-12">
+    <div
+      data-theme="greenbasket-shop"
+      className="grid min-h-dvh bg-base-100 font-shop text-base-content lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
+    >
+      <div className="flex flex-col px-6 py-6 sm:px-12">
         <header>
-          <Link to="/" className="text-primary">
-            <Logo />
+          <Link
+            to="/"
+            className="inline-flex min-h-11 items-center font-title text-3xl leading-none font-black"
+          >
+            {store?.storeName ?? 'Home'}
           </Link>
         </header>
-        <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
+        <main
+          id="main"
+          className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10"
+        >
           <Outlet />
         </main>
       </div>
-      <div className="panel-leaves hidden place-items-center p-12 lg:grid">
-        <Shelves />
-      </div>
+      {store && (
+        <div
+          aria-hidden="true"
+          data-aisle={store.brandColour}
+          className="hidden surface-aisle flex-col justify-end gap-6 p-12 lg:flex"
+        >
+          <div className="flex h-[clamp(6rem,12vw,12rem)] min-w-0 items-end">
+            <LargeWord as="p">{store.storeName}</LargeWord>
+          </div>
+          {store.shortDescription && <p className="max-w-md text-xl">{store.shortDescription}</p>}
+        </div>
+      )}
     </div>
   );
 }

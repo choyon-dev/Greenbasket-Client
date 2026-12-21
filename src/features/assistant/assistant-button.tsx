@@ -1,17 +1,23 @@
 import { MessageCircleQuestion } from 'lucide-react';
+import { useLocation } from 'react-router';
 import { useCartOwner } from '@/features/cart/use-cart';
 import { useHomePage } from '@/features/content/use-home-page';
 import { useStore } from '@/features/store/use-store';
 import { AssistantChat } from './assistant-chat';
 import { useAssistant } from './assistant-context';
 
-/** The way into the chat, on every page of the shop, while the store has the assistant on. */
+/** Pages about an order or an account, where the button would only cover the content. */
+const NOT_SHOPPING = ['/account', '/checkout', '/payment'];
+
+/** The way into the chat, on the shopping pages, while the store has the assistant on. */
 export function AssistantButton() {
   const { data: store } = useStore();
   const { kind } = useCartOwner();
   const { isOpen, open } = useAssistant();
   const { data: home } = useHomePage();
-  if (!store?.isAssistantEnabled || kind === 'staff') return null;
+  const { pathname } = useLocation();
+  const isShopping = !NOT_SHOPPING.some((start) => pathname.startsWith(start));
+  if (!store?.isAssistantEnabled || kind === 'staff' || !isShopping) return null;
 
   const section = home?.sections.find(({ key }) => key === 'assistant');
   const suggestions = section?.key === 'assistant' ? section.items : [];

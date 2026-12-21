@@ -79,7 +79,7 @@ export function MyOrderPage() {
           </Link>
         }
       />
-      <div className="max-w-3xl rounded-box bg-base-100 p-5 sm:p-6">
+      <div className="rounded-box bg-base-100 p-5 sm:p-6">
         {order ? (
           <div className="flex flex-col gap-5">
             {isNew && (
