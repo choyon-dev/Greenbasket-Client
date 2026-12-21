@@ -4,6 +4,18 @@ import { categorySchema, productSchema } from '@/features/catalogue/catalogue-ap
 import { apiRequest } from '@/lib/api-client';
 import { aisleSlidesSchema, textItemSchema } from './home-content-api';
 
+/** An approved review, with the first name of its writer only. */
+const homeReviewSchema = z.object({
+  id: z.string(),
+  rating: z.number(),
+  text: z.string(),
+  customerName: z.string().nullable(),
+  date: z.string(),
+  product: z.object({ name: z.string(), slug: z.string(), categoryId: z.string() }),
+});
+
+export type HomeReview = z.infer<typeof homeReviewSchema>;
+
 /** What a section shows depends on its key. */
 const homeSectionSchema = z.discriminatedUnion('key', [
   z.object({
@@ -15,6 +27,12 @@ const homeSectionSchema = z.discriminatedUnion('key', [
     key: z.enum(['order_steps', 'benefits']),
     heading: z.string(),
     items: z.array(textItemSchema),
+  }),
+  z.object({
+    key: z.literal('reviews'),
+    heading: z.string(),
+    items: z.array(homeReviewSchema),
+    summary: z.object({ average: z.number(), count: z.number() }).nullable(),
   }),
   z.object({ key: z.literal('assistant'), heading: z.string(), items: z.array(z.string()) }),
 ]);

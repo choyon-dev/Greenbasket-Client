@@ -8,6 +8,7 @@ const SECTION_NAMES: Record<HomeSectionKey, string> = {
   offers: 'Special offers',
   order_steps: 'How ordering works',
   benefits: 'Reasons to shop',
+  reviews: 'Customer reviews',
   assistant: 'Shopping assistant',
 };
 

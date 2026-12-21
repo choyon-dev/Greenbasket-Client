@@ -9,6 +9,7 @@ export const sectionKeySchema = z.enum([
   'offers',
   'order_steps',
   'benefits',
+  'reviews',
   'assistant',
 ]);
 export type HomeSectionKey = z.infer<typeof sectionKeySchema>;
