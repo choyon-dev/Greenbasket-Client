@@ -6,18 +6,27 @@ import {
 
 interface ColourFieldProps {
   name: string;
+  legend?: string;
+  /** Shown without a choice. */
+  emptyText?: string;
   /** Undefined for a new category. The shop then chooses a colour. */
   value: AisleColour | undefined;
   onChange: (colour: AisleColour) => void;
 }
 
-/** The colour of a category in the shop. Every choice shows its ground and its large word. */
-export function ColourField({ name, value, onChange }: ColourFieldProps) {
+/** One of the colour sets of the shop. Every choice shows its ground and its large word. */
+export function ColourField({
+  name,
+  legend = 'Colour in the shop',
+  emptyText = 'Without a choice, the shop takes one for you.',
+  value,
+  onChange,
+}: ColourFieldProps) {
   return (
     <fieldset>
-      <legend className="font-medium">Colour in the shop</legend>
+      <legend className="font-medium">{legend}</legend>
       <p className="mt-1 mb-3 text-sm text-base-content/75">
-        {value ? AISLE_COLOURS[value] : 'Without a choice, the shop takes one for you.'}
+        {value ? AISLE_COLOURS[value] : emptyText}
       </p>
       <div className="grid grid-cols-5 gap-2">
         {AISLE_COLOUR_NAMES.map((colour) => (

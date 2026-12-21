@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
 import { FormField, TakaField, TextareaField } from '@/components/form-fields';
+import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
+import { ColourField } from '@/features/categories/colour-field';
 import { SingleImageField } from '@/features/uploads/image-picker';
 import {
   emailSchema,
@@ -25,6 +27,7 @@ const settingsFormSchema = z.object({
   storeName: nameSchema,
   shortDescription: optionalText(200),
   logoUrl: z.string().nullable(),
+  brandColour: aisleColourSchema,
   contact: z.object({
     email: emptyToNull(emailSchema),
     phone: optionalText(30),
@@ -61,6 +64,7 @@ function getDefaults(settings: StoreSettings): FormInput {
     storeName: settings.storeName,
     shortDescription: settings.shortDescription ?? '',
     logoUrl: settings.logoUrl,
+    brandColour: settings.brandColour,
     contact: {
       email: contact.email ?? '',
       phone: contact.phone ?? '',
@@ -112,6 +116,18 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             name="logoUrl"
             render={({ field }) => (
               <SingleImageField label="Logo" value={field.value} onChange={field.onChange} />
+            )}
+          />
+          <Controller
+            control={control}
+            name="brandColour"
+            render={({ field }) => (
+              <ColourField
+                name={field.name}
+                legend="Brand colour"
+                value={field.value}
+                onChange={field.onChange}
+              />
             )}
           />
         </div>

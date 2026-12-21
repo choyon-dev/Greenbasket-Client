@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
 import { apiRequest } from '@/lib/api-client';
 
 const storeSchema = z.object({
   storeName: z.string(),
   shortDescription: z.string().nullable(),
   logoUrl: z.string().nullable(),
+  brandColour: aisleColourSchema,
   contact: z.object({
     email: z.string().nullable(),
     phone: z.string().nullable(),
