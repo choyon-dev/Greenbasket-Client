@@ -1,3 +1,4 @@
+import { m } from 'motion/react';
 import { Link } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { useHomePage } from '@/features/content/use-home-page';
@@ -40,7 +41,17 @@ export function HomePage() {
           )}
           <div className="flex flex-col gap-16 py-16 lg:gap-24 lg:py-24">
             {home.sections.map((section) => (
-              <HomeSectionView key={section.key} section={section} />
+              // Each section rises a little into place once. Only the position moves, never the
+              // opacity, so nothing is ever hidden, and reduced motion keeps it still.
+              <m.div
+                key={section.key}
+                initial={{ y: 24 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+                transition={{ duration: 0.5, ease: [0.2, 0, 0, 1] }}
+              >
+                <HomeSectionView section={section} />
+              </m.div>
             ))}
           </div>
         </>

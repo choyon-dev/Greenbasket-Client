@@ -8,6 +8,9 @@ import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { useCurrentUser } from '@/features/session/use-current-user';
 import { PageTitle } from '@/features/store/page-title';
 
+/** The counts that a customer cares about. */
+const CUSTOMER_STATUSES = ['pending', 'processing', 'delivered', 'cancelled'] as const;
+
 export function AccountOverviewPage() {
   const { data: user } = useCurrentUser();
   const { data: summary, error, refetch } = useAccountSummary();
@@ -18,7 +21,11 @@ export function AccountOverviewPage() {
       <h1>Hello, {user?.name.split(' ')[0]}</h1>
       {summary ? (
         <>
-          <OrderStatusTiles counts={summary.orders} listPath="/account/orders" isOnlyUsed />
+          <OrderStatusTiles
+            counts={summary.orders}
+            listPath="/account/orders"
+            statuses={CUSTOMER_STATUSES}
+          />
           <Card
             title="Recent orders"
             action={

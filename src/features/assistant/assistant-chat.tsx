@@ -97,8 +97,8 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
   return (
     <Sheet title="Shopping assistant" onClose={close}>
       <p className="rounded-field bg-base-200 px-3 py-2 text-sm">
-        Answers come from an AI model and can be wrong. The prices and stock in the shop are what
-        count.
+        Answers come from an AI model. They are suggestions only and can be wrong, and prices and
+        stock can change. The shop always shows what counts.
       </p>
       <div className="flex-1 py-4">
         {messages.length === 0 ? (

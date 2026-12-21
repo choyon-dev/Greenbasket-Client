@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { formatNumber } from '@/lib/format';
 import type { OrderCounts } from './order-schemas';
-import { ORDER_STATUSES, ORDER_STATUS_LABELS } from './order-status';
+import { ORDER_STATUSES, ORDER_STATUS_LABELS, type OrderStatus } from './order-status';
 
 interface OrderStatusTilesProps {
   counts: OrderCounts;
@@ -9,8 +9,8 @@ interface OrderStatusTilesProps {
   current?: string;
   /** The list that a tile opens. */
   listPath?: string;
-  /** Leaves out statuses without orders, as a customer has few. */
-  isOnlyUsed?: boolean;
+  /** The statuses to count, when not all of them. The total is always there. */
+  statuses?: readonly OrderStatus[];
 }
 
 /** Counts per status. Each one opens the list of those orders. */
@@ -18,23 +18,24 @@ export function OrderStatusTiles({
   counts,
   current,
   listPath = '/admin/orders',
-  isOnlyUsed = false,
+  statuses = ORDER_STATUSES,
 }: OrderStatusTilesProps) {
+  const isShort = statuses.length < ORDER_STATUSES.length;
   const tiles = [
     { value: '', label: 'All orders', count: counts.total },
-    ...ORDER_STATUSES.map((status) => ({
+    ...statuses.map((status) => ({
       value: status,
       label: ORDER_STATUS_LABELS[status],
       count: counts.byStatus[status],
     })),
-  ].filter(({ value, count }) => !isOnlyUsed || value === '' || count > 0);
+  ];
 
   return (
     <nav aria-label="Orders by status" className="@container">
       <ul
         className={`gap-px overflow-hidden rounded-box bg-base-300 ${
           // A few tiles share the rows, and the last one takes the free space, so no cell stays empty.
-          isOnlyUsed
+          isShort
             ? 'flex flex-wrap [&>li]:flex-[1_1_8rem]'
             : 'grid grid-cols-2 @xl:grid-cols-4 @5xl:grid-cols-8'
         }`}
