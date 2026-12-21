@@ -8,12 +8,8 @@ import { SignedOutOnly } from '@/features/session/signed-out-only';
 import { AuthLayout } from '@/layouts/auth-layout';
 import { PublicLayout } from '@/layouts/public-layout';
 import { ErrorPage } from '@/pages/error-page';
-import { ForgotPasswordPage } from '@/pages/forgot-password-page';
 import { HomePage } from '@/pages/home-page';
-import { LoginPage } from '@/pages/login-page';
 import { NotFoundPage } from '@/pages/not-found-page';
-import { RegisterPage } from '@/pages/register-page';
-import { ResetPasswordPage } from '@/pages/reset-password-page';
 
 type PageModule = Record<string, ComponentType>;
 
@@ -199,12 +195,21 @@ export const routes: RouteObject[] = [
           {
             element: <SignedOutOnly />,
             children: [
-              { path: 'login', element: <LoginPage /> },
-              { path: 'register', element: <RegisterPage /> },
+              { path: 'login', ...lazyPage(() => import('@/pages/login-page'), 'LoginPage') },
+              {
+                path: 'register',
+                ...lazyPage(() => import('@/pages/register-page'), 'RegisterPage'),
+              },
             ],
           },
-          { path: 'forgot-password', element: <ForgotPasswordPage /> },
-          { path: 'reset-password', element: <ResetPasswordPage /> },
+          {
+            path: 'forgot-password',
+            ...lazyPage(() => import('@/pages/forgot-password-page'), 'ForgotPasswordPage'),
+          },
+          {
+            path: 'reset-password',
+            ...lazyPage(() => import('@/pages/reset-password-page'), 'ResetPasswordPage'),
+          },
           {
             path: 'staff-invitation',
             ...lazyPage(() => import('@/pages/staff-invitation-page'), 'StaffInvitationPage'),
