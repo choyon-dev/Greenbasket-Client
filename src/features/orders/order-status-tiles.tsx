@@ -32,11 +32,11 @@ export function OrderStatusTiles({
   return (
     <nav aria-label="Orders by status" className="@container">
       <ul
-        className={`grid gap-px overflow-hidden rounded-box bg-base-300 ${
-          // A few tiles share the row instead of leaving empty cells.
+        className={`gap-px overflow-hidden rounded-box bg-base-300 ${
+          // A few tiles share the rows, and the last one takes the free space, so no cell stays empty.
           isOnlyUsed
-            ? 'grid-cols-[repeat(auto-fit,minmax(8rem,1fr))]'
-            : 'grid-cols-2 @xl:grid-cols-4 @5xl:grid-cols-8'
+            ? 'flex flex-wrap [&>li]:flex-[1_1_8rem]'
+            : 'grid grid-cols-2 @xl:grid-cols-4 @5xl:grid-cols-8'
         }`}
       >
         {tiles.map(({ value, label, count }) => (

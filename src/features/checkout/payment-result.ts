@@ -1,5 +1,5 @@
 import type { CustomerOrderDetails } from '@/features/orders/order-schemas';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatTaka } from '@/lib/format';
 
 export type PaymentTone = 'done' | 'waiting' | 'problem';
 
@@ -14,7 +14,7 @@ export interface PaymentResult {
  * that the provider sends back, only explains an unpaid order.
  */
 export function getPaymentResult(order: CustomerOrderDetails, isCancelled: boolean): PaymentResult {
-  const { status, paymentStatus, canPayOnline, paymentExpiresAt } = order;
+  const { status, paymentStatus, paymentMethod, canPayOnline, paymentExpiresAt } = order;
   if (paymentStatus === 'refunded') {
     return { tone: 'done', title: 'Payment refunded', text: 'Your money is on its way back.' };
   }
@@ -36,6 +36,13 @@ export function getPaymentResult(order: CustomerOrderDetails, isCancelled: boole
           text: 'The store checks the payment and then confirms your order.',
         }
       : { tone: 'done', title: 'Payment received', text: 'Thank you. Your order is confirmed.' };
+  }
+  if (paymentMethod === 'cod') {
+    return {
+      tone: 'done',
+      title: 'Order placed',
+      text: `You pay ${formatTaka(order.grandTotal)} in cash when your order arrives.`,
+    };
   }
   if (paymentStatus === 'failed') {
     return {
