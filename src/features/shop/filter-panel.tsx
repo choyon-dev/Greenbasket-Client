@@ -1,9 +1,16 @@
 import { useId, useState } from 'react';
+import type { Category } from '@/features/catalogue/catalogue-api';
+import { AisleFilter } from './aisle-filter';
 import { changeShopFilters, hasAnyFilter, NO_FILTERS, type ShopFilters } from './shop-filters';
 
 interface FilterPanelProps {
   filters: ShopFilters;
   onChange: (filters: ShopFilters) => void;
+}
+
+interface FullPanelProps extends FilterPanelProps {
+  categories: Category[];
+  layout: 'side' | 'sheet';
 }
 
 const WHOLE_TAKA = /^\d{1,7}$/;
@@ -113,10 +120,17 @@ function Toggle({
   );
 }
 
-/** The price, stock and offer filters: on the side on a computer, in a sheet on a phone. */
-export function FilterPanel({ filters, onChange }: FilterPanelProps) {
+/** Aisle, price, stock and offer: on the side on a computer, in a sheet on a phone. */
+export function FilterPanel({ filters, onChange, categories, layout }: FullPanelProps) {
   return (
     <div className="flex flex-col gap-6">
+      {categories.length > 0 && (
+        <AisleFilter
+          categories={categories}
+          filters={filters}
+          layout={layout === 'side' ? 'list' : 'chips'}
+        />
+      )}
       {/* A new form when the address changes, so that it shows the prices in use. */}
       <PriceFilter
         key={`${filters.minPrice}-${filters.maxPrice}`}

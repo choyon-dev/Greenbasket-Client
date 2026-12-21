@@ -94,9 +94,10 @@ export const NO_FILTERS: Omit<ShopFilters, 'sort' | 'page'> = {
   discounted: false,
 };
 
-/** The filters in the panel, which the button on a phone counts. Search and aisle show elsewhere. */
+/** The filters in the panel, which the button on a phone counts. The search shows elsewhere. */
 export function countPanelFilters(filters: ShopFilters): number {
   return [
+    filters.category !== undefined,
     filters.minPrice !== undefined || filters.maxPrice !== undefined,
     filters.inStock,
     filters.discounted,
@@ -104,7 +105,23 @@ export function countPanelFilters(filters: ShopFilters): number {
 }
 
 export function hasAnyFilter(filters: ShopFilters): boolean {
-  return countPanelFilters(filters) > 0 || filters.search !== '' || filters.category !== undefined;
+  return countPanelFilters(filters) > 0 || filters.search !== '';
+}
+
+/**
+ * An old link may name an aisle that the shop no longer has. Then the list shows every aisle, and
+ * the page says why. `slugs` is undefined while the aisles load.
+ */
+export function leaveOutMissingAisle(
+  filters: ShopFilters,
+  slugs: string[] | undefined,
+): { filters: ShopFilters; isAisleMissing: boolean } {
+  const isAisleMissing =
+    filters.category !== undefined && slugs !== undefined && !slugs.includes(filters.category);
+  return {
+    filters: isAisleMissing ? { ...filters, category: undefined } : filters,
+    isAisleMissing,
+  };
 }
 
 /** What the server reads: prices in paisa. */

@@ -37,7 +37,11 @@ export const categorySchema = z.object({
 
 export type Category = z.infer<typeof categorySchema>;
 
-const CATEGORIES_STALE_MS = 5 * 60_000;
+/**
+ * Shoppers with the shop open see an aisle that the dashboard changed within a minute. The tab of
+ * the dashboard refreshes everything after each change: `use-admin-mutation.ts`.
+ */
+const CATEGORIES_STALE_MS = 60_000;
 
 export function useCategories() {
   return useQuery({

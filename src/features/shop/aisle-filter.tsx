@@ -1,51 +1,64 @@
+import { useId } from 'react';
 import { Link } from 'react-router';
 import type { Category } from '@/features/catalogue/catalogue-api';
 import { changeShopFilters, writeShopFilters, type ShopFilters } from './shop-filters';
 
-interface CategoryChipsProps {
+interface AisleFilterProps {
+  /** The active categories, as the dashboard keeps them. */
   categories: Category[];
   filters: ShopFilters;
+  /** A list on the side of a computer, chips that wrap in the sheet of a phone. */
+  layout: 'list' | 'chips';
 }
 
-const CHIP = 'flex min-h-11 items-center gap-2 rounded-full px-4 font-semibold whitespace-nowrap';
+const LAYOUTS = {
+  list: {
+    list: 'flex flex-col',
+    link: 'min-h-11 rounded-field px-3 aria-[current=page]:bg-base-200',
+  },
+  chips: {
+    list: 'flex flex-wrap gap-2',
+    link: 'min-h-11 rounded-full bg-base-200 px-4 aria-[current=page]:bg-base-content aria-[current=page]:text-base-100',
+  },
+};
 
-/** One chip for every aisle, in its colour. A phone swipes them. */
-export function CategoryChips({ categories, filters }: CategoryChipsProps) {
+/**
+ * One link for every aisle, so each has its own address. Only the categories that the server sends
+ * show here: an aisle switched off or deleted in the dashboard is gone.
+ */
+export function AisleFilter({ categories, filters, layout }: AisleFilterProps) {
+  // The panel shows twice on a page: on the side and in the sheet.
+  const headingId = useId();
+  const styles = LAYOUTS[layout];
   const getPath = (category: string | undefined) =>
     `?${writeShopFilters(changeShopFilters(filters, { category })).toString()}`;
+  const aisles = [
+    { key: 'all', slug: undefined, name: 'All aisles', colour: undefined },
+    ...categories.map(({ id, slug, name, colour }) => ({ key: id, slug, name, colour })),
+  ];
 
   return (
-    <nav aria-label="Aisles">
-      <ul className="swipe-row scroll-px-4 gap-2 px-4 py-1 sm:scroll-px-6 sm:px-6 lg:flex-wrap lg:overflow-visible">
-        <li>
-          <Link
-            to={getPath(undefined)}
-            aria-current={filters.category === undefined ? 'page' : undefined}
-            className={`${CHIP} bg-base-200 aria-[current=page]:bg-base-content aria-[current=page]:text-base-100`}
-            preventScrollReset
-          >
-            All aisles
-          </Link>
-        </li>
-        {categories.map(({ id, name, slug, colour }) => {
-          const isOpen = filters.category === slug;
-          return (
-            <li key={id} data-aisle={colour}>
-              <Link
-                to={getPath(slug)}
-                aria-current={isOpen ? 'page' : undefined}
-                className={`${CHIP} ${isOpen ? 'surface-aisle' : 'bg-base-200'}`}
-                preventScrollReset
-              >
-                <span
-                  aria-hidden="true"
-                  className={`size-3 rounded-full bg-(--aisle-ground) ${isOpen ? 'outline-2 outline-current' : ''}`}
-                />
-                {name}
-              </Link>
-            </li>
-          );
-        })}
+    <nav aria-labelledby={headingId}>
+      <h2 id={headingId} className="mb-2 font-bold">
+        Aisles
+      </h2>
+      <ul className={styles.list}>
+        {aisles.map(({ key, slug, name, colour }) => (
+          <li key={key} data-aisle={colour}>
+            <Link
+              to={getPath(slug)}
+              aria-current={filters.category === slug ? 'page' : undefined}
+              className={`flex items-center gap-2.5 font-semibold aria-[current=page]:font-bold ${styles.link}`}
+              preventScrollReset
+            >
+              <span
+                aria-hidden="true"
+                className={`size-3 shrink-0 rounded-full ${colour ? 'bg-(--aisle-ground)' : 'border-2 border-current'}`}
+              />
+              {name}
+            </Link>
+          </li>
+        ))}
       </ul>
     </nav>
   );

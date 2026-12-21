@@ -6,12 +6,12 @@ import { ErrorNotice } from '@/components/error-notice';
 import { Sheet } from '@/components/sheet';
 import { useCategories, useProducts } from '@/features/catalogue/catalogue-api';
 import { ProductCard } from '@/features/catalogue/product-card';
-import { CategoryChips } from '@/features/shop/category-chips';
 import { FilterPanel } from '@/features/shop/filter-panel';
 import {
   changeShopFilters,
   countPanelFilters,
   hasAnyFilter,
+  leaveOutMissingAisle,
   NO_FILTERS,
   SHOP_PAGE_SIZE,
   toProductQuery,
@@ -23,7 +23,6 @@ import { SortSelect } from '@/features/shop/sort-select';
 import { useShopFilters } from '@/features/shop/use-shop-filters';
 import { PageTitle } from '@/features/store/page-title';
 import { useGround } from '@/layouts/shop/ground';
-import { formatCount } from '@/lib/format';
 
 const SIDE = 'px-4 sm:px-6';
 const WIDTH = `mx-auto w-full max-w-[86rem] ${SIDE}`;
@@ -60,8 +59,12 @@ function SearchNote({ filters }: { filters: ShopFilters }) {
 
 /** Every product a customer may buy, with the filters and the page in the address. */
 export function ShopPage() {
-  const { filters, showFilters } = useShopFilters();
+  const { filters: askedFilters, showFilters } = useShopFilters();
   const { data: categories } = useCategories();
+  const { filters, isAisleMissing } = leaveOutMissingAisle(
+    askedFilters,
+    categories?.map(({ slug }) => slug),
+  );
   const { data, error, refetch, isPlaceholderData } = useProducts(toProductQuery(filters));
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const bandRef = useRef<HTMLDivElement>(null);
@@ -78,7 +81,6 @@ export function ShopPage() {
   }, [filters, totalPages, showFilters]);
 
   const panelCount = countPanelFilters(filters);
-  const total = data?.meta.totalItems;
 
   return (
     <>
@@ -95,21 +97,17 @@ export function ShopPage() {
           {category?.description && (
             <p className="mt-2 max-w-prose text-lg">{category.description}</p>
           )}
+          {isAisleMissing && (
+            <p role="status" className="mt-3 text-lg">
+              That aisle is no longer in the shop. Here is everything else.
+            </p>
+          )}
           <SearchNote filters={filters} />
         </div>
       </div>
 
-      {categories && categories.length > 0 && (
-        <div className="mx-auto mt-4 w-full max-w-[86rem]">
-          <CategoryChips categories={categories} filters={filters} />
-        </div>
-      )}
-
-      <div className={`${WIDTH} mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2`}>
-        <p aria-live="polite" className="font-semibold whitespace-nowrap tabular-nums">
-          {total !== undefined && formatCount(total, 'product')}
-        </p>
-        <div className="flex items-center gap-2">
+      <div className={`${WIDTH} mt-4`}>
+        <div className="flex flex-wrap items-center justify-between gap-2 lg:justify-end">
           <button
             type="button"
             className="btn h-11 bg-base-200 lg:hidden"
@@ -127,8 +125,13 @@ export function ShopPage() {
       </div>
 
       <div className={`${WIDTH} flex gap-10 pb-16 lg:pb-24`}>
-        <aside aria-label="Filters" className="hidden w-64 shrink-0 pt-16 lg:block">
-          <FilterPanel filters={filters} onChange={showFilters} />
+        <aside aria-label="Filters" className="hidden w-64 shrink-0 pt-6 lg:block">
+          <FilterPanel
+            filters={filters}
+            onChange={showFilters}
+            categories={categories ?? []}
+            layout="side"
+          />
         </aside>
 
         <section aria-label="Products" className="min-w-0 flex-1">
@@ -179,13 +182,18 @@ export function ShopPage() {
 
       {isSheetOpen && (
         <Sheet title="Filters" onClose={() => setIsSheetOpen(false)}>
-          <FilterPanel filters={filters} onChange={showFilters} />
+          <FilterPanel
+            filters={filters}
+            onChange={showFilters}
+            categories={categories ?? []}
+            layout="sheet"
+          />
           <button
             type="button"
             className="btn mt-auto w-full btn-primary [margin-block-start:max(2rem,auto)]"
             onClick={() => setIsSheetOpen(false)}
           >
-            {total === undefined ? 'Show products' : `Show ${formatCount(total, 'product')}`}
+            Show products
           </button>
         </Sheet>
       )}
