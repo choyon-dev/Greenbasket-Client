@@ -16,6 +16,8 @@ interface ProductCardProps {
   product: Product;
   surface?: keyof typeof SURFACES;
   headingLevel?: 'h2' | 'h3';
+  /** Leave it out where the category is clear already, as in an aisle. */
+  showsCategory?: boolean;
   className?: string;
 }
 
@@ -27,6 +29,7 @@ export function ProductCard({
   product,
   surface = 'tint',
   headingLevel: Heading = 'h3',
+  showsCategory = surface === 'tint',
   className = '',
 }: ProductCardProps) {
   const { data: categories } = useCategories();
@@ -55,7 +58,7 @@ export function ProductCard({
       <div className="flex items-baseline gap-2 text-sm text-base-content/75">
         <p className="min-w-0">
           {unit}
-          {category && surface === 'tint' && <span className="block">{category.name}</span>}
+          {category && showsCategory && <span className="block">{category.name}</span>}
         </p>
         <DetailsHint />
       </div>
