@@ -6,6 +6,7 @@ import { FormFooter } from '@/components/form-footer';
 import { FormField, SelectField, TakaField, ToggleField } from '@/components/form-fields';
 import { RichTextField } from '@/components/rich-text-field';
 import { useAdminCategories } from '@/features/categories/categories-api';
+import { getTreeLabel, sortAsTree } from '@/features/catalogue/category-tree';
 import { SingleImageField } from '@/features/uploads/image-picker';
 import { useCan } from '@/features/session/permissions';
 import { showServerErrors } from '@/lib/server-errors';
@@ -96,11 +97,13 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
               {...register('categoryId')}
             >
               <option value="">Choose a category</option>
-              {categories?.map(({ id, name, isActive }) => (
-                <option key={id} value={id}>
-                  {isActive ? name : `${name} (hidden)`}
-                </option>
-              ))}
+              {categories &&
+                sortAsTree(categories).map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {getTreeLabel(category, categories)}
+                    {category.isActive ? '' : ' (hidden)'}
+                  </option>
+                ))}
             </SelectField>
             <FormField
               label="Unit"

@@ -30,6 +30,10 @@ export const categorySchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  /** Null at the top of the tree. */
+  parentId: z.string().nullable(),
+  /** Below /shop, such as `rice-grains/rice`. */
+  path: z.string(),
   description: z.string().nullable(),
   imageUrl: z.string().nullable(),
   colour: aisleColourSchema,

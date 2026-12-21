@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/page-header';
 import { ProductThumbnail } from '@/components/product-thumbnail';
 import { SearchInput } from '@/components/search-input';
 import { useAdminCategories } from '@/features/categories/categories-api';
+import { getTreeLabel, sortAsTree } from '@/features/catalogue/category-tree';
 import { BulkActions } from '@/features/products/bulk-actions';
 import { PublishSwitch } from '@/features/products/publish-switch';
 import { StockLabel, VisibilityLabel } from '@/features/products/product-labels';
@@ -35,7 +36,10 @@ export function ProductsPage() {
   const { filters, page, changeFilters, clearFilters, changePage } = useUrlFilters(FILTERS);
   const products = useAdminProducts({ ...filters, page });
   const { data: categories = [] } = useAdminCategories();
-  const categoryNames = Object.fromEntries(categories.map(({ id, name }) => [id, name]));
+  // The full name, such as "Rice & Grains › Rice", in the order of the tree.
+  const categoryNames = Object.fromEntries(
+    sortAsTree(categories).map((category) => [category.id, getTreeLabel(category, categories)]),
+  );
 
   const can = useCan();
   const newLink = can('catalogue.edit') && (

@@ -4,25 +4,52 @@ import { aisleColourSchema, type AisleColour } from '@/features/catalogue/aisle-
 import { apiCommand, apiRequest } from '@/lib/api-client';
 import { useAdminMutation } from '@/lib/use-admin-mutation';
 
+const pickSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.string(),
+  imageUrl: z.string().nullable(),
+  isVisible: z.boolean(),
+});
+
 const categorySchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  parentId: z.string().nullable(),
+  path: z.string(),
+  depth: z.number(),
   description: z.string().nullable(),
   imageUrl: z.string().nullable(),
+  /** As the shop shows it: its own, or the one of its parent. */
   colour: aisleColourSchema,
+  /** Null when it wears the colour of its parent. */
+  ownColour: aisleColourSchema.nullable(),
   isActive: z.boolean(),
+  headline: z.string().nullable(),
+  about: z.string().nullable(),
+  picks: z.array(pickSchema),
+  seoTitle: z.string().nullable(),
+  seoDescription: z.string().nullable(),
 });
 
 export type Category = z.infer<typeof categorySchema>;
+export type CategoryPick = z.infer<typeof pickSchema>;
 
 export interface CategoryInput {
   name: string;
   slug?: string;
+  parentId: string | null;
   description: string | null;
   imageUrl: string | null;
-  colour?: AisleColour;
+  /** Null takes the colour of the parent; left out, the shop chooses one. */
+  colour?: AisleColour | null;
   isActive: boolean;
+  headline: string | null;
+  about: string | null;
+  pickIds: string[];
+  seoTitle: string | null;
+  seoDescription: string | null;
 }
 
 export function useAdminCategories() {
@@ -53,12 +80,13 @@ export function useDeleteCategory(onDeleted: () => void) {
   });
 }
 
+/** Arranges the children of one parent, or the top of the tree. */
 export function useArrangeCategories() {
   return useAdminMutation({
-    mutationFn: (ids: string[]) =>
+    mutationFn: ({ ids, parentId }: { ids: string[]; parentId: string | null }) =>
       apiRequest('/admin/categories/order', {
         method: 'PUT',
-        body: { ids },
+        body: { ids, parentId },
         schema: z.array(categorySchema),
       }),
   });

@@ -3,6 +3,7 @@ import { Controller, useFieldArray, useFormContext, useWatch } from 'react-hook-
 import { FormField } from '@/components/form-fields';
 import { OrderButtons } from '@/components/order-buttons';
 import { useAdminCategories } from '@/features/categories/categories-api';
+import { getTreeLabel, sortAsTree } from '@/features/catalogue/category-tree';
 import { ChosenProductsField } from './chosen-products-field';
 import type { HomeFormValues } from './home-form-schema';
 
@@ -130,9 +131,9 @@ export function AislesField() {
           }}
         >
           <option value="">Add an aisle…</option>
-          {unused.map(({ id, name }) => (
-            <option key={id} value={id}>
-              {name}
+          {sortAsTree(unused).map((category) => (
+            <option key={category.id} value={category.id}>
+              {getTreeLabel(category, categories)}
             </option>
           ))}
         </select>

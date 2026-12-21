@@ -23,17 +23,22 @@ function toChosen({ id, name, unit, images, isPublished, isActive }: AdminProduc
 function ProductSearch({
   label,
   categoryId,
+  categoryIds,
   chosenIds,
   onAdd,
 }: {
   label: string;
   categoryId?: string;
+  categoryIds?: string[];
   chosenIds: string[];
   onAdd: (product: ChosenProduct) => void;
 }) {
   const [search, setSearch] = useState('');
   const { data } = useAdminProducts({ search, ...(categoryId && { categoryId }) });
-  const results = data?.items.filter(({ id }) => !chosenIds.includes(id)).slice(0, RESULT_COUNT);
+  const results = data?.items
+    .filter(({ id }) => !chosenIds.includes(id))
+    .filter((product) => !categoryIds || categoryIds.includes(product.categoryId))
+    .slice(0, RESULT_COUNT);
 
   return (
     <div className="flex flex-col gap-3">
@@ -72,6 +77,8 @@ interface ChosenProductsFieldProps {
   max: number;
   /** Offers only products of this category. */
   categoryId?: string;
+  /** Offers only products of these categories, such as a category with everything inside it. */
+  categoryIds?: string[];
   /** Says what visitors see when nothing is chosen. */
   emptyText: string;
   products: ChosenProduct[];
@@ -83,6 +90,7 @@ export function ChosenProductsField({
   searchLabel,
   max,
   categoryId,
+  categoryIds,
   emptyText,
   products,
   onChange,
@@ -127,6 +135,7 @@ export function ChosenProductsField({
         <ProductSearch
           label={searchLabel}
           categoryId={categoryId}
+          categoryIds={categoryIds}
           chosenIds={products.map(({ id }) => id)}
           onAdd={(product) => onChange([...products, product])}
         />
