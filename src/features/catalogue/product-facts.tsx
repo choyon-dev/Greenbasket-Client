@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react';
+import { ChevronRight, Star } from 'lucide-react';
 import { formatDate, formatTaka } from '@/lib/format';
 import type { Product } from './catalogue-api';
 
@@ -54,5 +54,21 @@ export function Rating({ product }: { product: Product }) {
       {product.ratingAverage}
       <span className="text-base-content/75">({product.ratingCount})</span>
     </p>
+  );
+}
+
+/**
+ * Shows that the card opens the product. The link that covers the card does the work and has the
+ * name for screen readers, so this is only seen.
+ */
+export function DetailsHint() {
+  return (
+    <span
+      aria-hidden="true"
+      className="ml-auto inline-flex shrink-0 items-center text-sm font-semibold text-base-content underline-offset-4 group-hover:underline"
+    >
+      Details
+      <ChevronRight className="size-4" />
+    </span>
   );
 }

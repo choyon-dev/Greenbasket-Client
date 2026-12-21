@@ -8,6 +8,7 @@ import { AisleProducts } from './aisle-products';
 import { AisleStage } from './aisle-stage';
 import { AisleTabs } from './aisle-tabs';
 import { WIDTH } from './section-heading';
+import { SlideSticker } from './slide-sticker';
 import { useAutoSlide } from './use-auto-slide';
 import { useSlides, type Direction } from './use-slides';
 
@@ -31,7 +32,8 @@ export function AisleScreen({ aisles, slideSettings }: AisleScreenProps) {
 
   const [canPlay] = useState(() => !prefersReducedMotion());
   const [isStopped, setIsStopped] = useState(false);
-  const isPlaying = canPlay && slideSettings.isAutomatic && aisles.length > 1 && !isStopped;
+  const canSlide = canPlay && slideSettings.isAutomatic && aisles.length > 1;
+  const isPlaying = canSlide && !isStopped;
 
   // The next picture is ready before its slide begins.
   const nextStar = aisles[(current + 1) % aisles.length]?.star;
@@ -76,6 +78,11 @@ export function AisleScreen({ aisles, slideSettings }: AisleScreenProps) {
       <div aria-live={isPlaying ? 'off' : 'polite'}>
         <AisleStage
           slides={slides}
+          sticker={
+            canSlide && (
+              <SlideSticker isPlaying={isPlaying} onToggle={() => setIsStopped(isPlaying)} />
+            )
+          }
           onSwipe={(direction) => {
             setIsStopped(true);
             step(direction);

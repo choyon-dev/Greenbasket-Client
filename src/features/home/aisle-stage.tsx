@@ -86,7 +86,7 @@ function SwipeArea({
 
   return (
     <div
-      className="grid h-[clamp(19rem,calc(100dvh-18.5rem),30rem)] touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:h-[clamp(25rem,min(60dvh,46vw),42rem)]"
+      className="relative grid h-[clamp(19rem,calc(100dvh-18.5rem),30rem)] touch-pan-y grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] lg:h-[clamp(25rem,min(60dvh,46vw),42rem)]"
       onPointerDown={({ pointerType, isPrimary, clientX, clientY }) => {
         startRef.current =
           isPrimary && pointerType !== 'mouse' ? { x: clientX, y: clientY } : undefined;
@@ -105,15 +105,18 @@ interface AisleStageProps {
   /** The aisle that is open, and those that still move out of the way. */
   slides: Slide[];
   onSwipe: (direction: Direction) => void;
+  /** Lies on top of the slides and stays where it is while they move. */
+  sticker?: ReactNode;
 }
 
 /** All slides lie in the same place, so one can leave while the other arrives. */
-export function AisleStage({ slides, onSwipe }: AisleStageProps) {
+export function AisleStage({ slides, onSwipe, sticker }: AisleStageProps) {
   return (
     <SwipeArea onSwipe={onSwipe}>
       {slides.map((slide) => (
         <Stage key={slide.aisle.category.id} {...slide} />
       ))}
+      {sticker}
     </SwipeArea>
   );
 }

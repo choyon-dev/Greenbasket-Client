@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { toCartProduct } from '@/features/cart/cart';
 import { QuantityControl } from '@/features/cart/quantity-control';
 import { getProductPath, useCategories, type Product } from './catalogue-api';
-import { DiscountLabel, OfferEnd, Price, Rating, StockNote } from './product-facts';
+import { DetailsHint, DiscountLabel, OfferEnd, Price, Rating, StockNote } from './product-facts';
 import { ProductPicture } from './product-picture';
 
 const SURFACES = {
@@ -52,10 +52,13 @@ export function ProductCard({
           {name}
         </Link>
       </Heading>
-      <p className="text-sm text-base-content/75">
-        {unit}
-        {category && surface === 'tint' && <span className="block">{category.name}</span>}
-      </p>
+      <div className="flex items-baseline gap-2 text-sm text-base-content/75">
+        <p className="min-w-0">
+          {unit}
+          {category && surface === 'tint' && <span className="block">{category.name}</span>}
+        </p>
+        <DetailsHint />
+      </div>
       <div className="mt-auto pt-2">
         <Price product={product} className="text-3xl" />
         <OfferEnd product={product} />

@@ -1,8 +1,11 @@
 import { useEffect, useEffectEvent, useState, type RefObject } from 'react';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
 
+/** Marks the button that pauses and plays the slides. Using it is no reason to wait or stop. */
+export const SLIDE_TOGGLE = 'data-slide-toggle';
+const CONTROL = `button:not([${SLIDE_TOGGLE}])`;
 /** What people may want to read or tap in peace. The free ground is no reason to wait. */
-const ABOUT_TO_CHOOSE = 'button, a, li';
+const ABOUT_TO_CHOOSE = `${CONTROL}, a, li`;
 /** Waits as soon as less of the large product can be seen. */
 const VISIBLE_PART = 0.5;
 
@@ -51,11 +54,13 @@ export function useAutoSlide({
       options,
     );
     area.addEventListener('pointerleave', () => setIsPointing(false), options);
-    area.addEventListener('click', (event) => isInside(event, 'button') && choose(), options);
+    area.addEventListener('click', (event) => isInside(event, CONTROL) && choose(), options);
 
     // A text field, and everything that is reached with the keyboard, also in the header.
     const readFocus = () =>
-      setIsUsingKeys(document.activeElement?.matches(':focus-visible') ?? false);
+      setIsUsingKeys(
+        document.activeElement?.matches(`:focus-visible:not([${SLIDE_TOGGLE}])`) ?? false,
+      );
     document.addEventListener('focusin', readFocus, options);
     document.addEventListener('focusout', () => setIsUsingKeys(false), options);
     document.addEventListener('visibilitychange', () => setIsTabHidden(document.hidden), options);

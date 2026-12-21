@@ -2,7 +2,13 @@ import { Link } from 'react-router';
 import { toCartProduct } from '@/features/cart/cart';
 import { QuantityControl } from '@/features/cart/quantity-control';
 import { getProductPath, useCategories, type Product } from '@/features/catalogue/catalogue-api';
-import { DiscountLabel, Price, Rating, StockNote } from '@/features/catalogue/product-facts';
+import {
+  DetailsHint,
+  DiscountLabel,
+  Price,
+  Rating,
+  StockNote,
+} from '@/features/catalogue/product-facts';
 import { ProductPicture } from '@/features/catalogue/product-picture';
 import { SectionHeading, WIDTH } from './section-heading';
 
@@ -13,7 +19,7 @@ function FeaturedProduct({ product }: { product: Product }) {
   return (
     <li
       data-product
-      className="relative grid grid-cols-[5.5rem_1fr] items-center gap-x-4 rounded-box bg-base-200 p-4"
+      className="group relative grid grid-cols-[5.5rem_1fr] items-center gap-x-4 rounded-box bg-base-200 p-4"
     >
       <ProductPicture
         imageUrl={product.images[0]?.url ?? null}
@@ -30,9 +36,10 @@ function FeaturedProduct({ product }: { product: Product }) {
             {product.name}
           </Link>
         </h3>
-        <p className="text-sm text-base-content/75">
-          {[product.unit, category?.name].filter(Boolean).join(', ')}
-        </p>
+        <div className="flex items-baseline gap-2 text-sm text-base-content/75">
+          <p className="min-w-0">{[product.unit, category?.name].filter(Boolean).join(', ')}</p>
+          <DetailsHint />
+        </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <StockNote product={product} />
           <Rating product={product} />
