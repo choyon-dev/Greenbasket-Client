@@ -3,14 +3,29 @@ import { prefersReducedMotion } from '@/lib/reduced-motion';
 /** Mark the places to which products may fly, and the part that holds the picture. */
 const TARGET = '[data-cart-target]';
 const SOURCE = '[data-product]';
-const DURATION_MS = 600;
+const DURATION_MS = 650;
+/** The size of the picture when it arrives, compared with its size at the start. */
+const END_SCALE = 0.25;
 
 /** A phone and a computer have their own button. Only one of them is drawn. */
 const isDrawn = (element: Element) => element.getBoundingClientRect().width > 0;
 
+const getCentre = (element: Element) => {
+  const { left, top, width, height } = element.getBoundingClientRect();
+  return { x: left + width / 2, y: top + height / 2 };
+};
+
+/** Starts gently and ends in the cart. */
+const easeInOut = (time: number) => (time < 0.5 ? 2 * time * time : 1 - (-2 * time + 2) ** 2 / 2);
+/** Slow at first and fast at the end, so the path bends towards the cart without going past it. */
+const easeIn = (time: number) => time ** 2.2;
+
 /**
  * A copy of the picture travels to the cart, so people see where the product went. Only decoration:
  * the cart has already changed, and nothing waits for the movement.
+ *
+ * Sideways and up or down move at different speeds, which bends the path. The cart is measured
+ * again in every frame, because a hidden header may still be coming back.
  */
 export function flyToCart(button: Element): void {
   if (prefersReducedMotion()) return;
@@ -19,7 +34,7 @@ export function flyToCart(button: Element): void {
   if (!picture || !target) return;
 
   const from = picture.getBoundingClientRect();
-  const to = target.getBoundingClientRect();
+  const start = getCentre(picture);
   const copy = document.createElement('img');
   copy.src = picture.src;
   copy.alt = '';
@@ -32,22 +47,21 @@ export function flyToCart(button: Element): void {
     height: `${from.height}px`,
     objectFit: 'contain',
     pointerEvents: 'none',
+    willChange: 'transform',
   });
   document.body.append(copy);
 
-  const x = to.left + to.width / 2 - from.left - from.width / 2;
-  // A hidden header returns at this moment, so its button arrives at the top of the screen.
-  const y = Math.max(to.top, 0) + Math.min(to.height / 2, 60) - from.top - from.height / 2;
-  const turn = x > 0 ? 14 : -14;
-  copy.animate(
-    [
-      { transform: 'none' },
-      {
-        transform: `translate(${x * 0.55}px, ${Math.min(y, 0) - 70}px) scale(.8) rotate(${turn}deg)`,
-        offset: 0.5,
-      },
-      { transform: `translate(${x}px, ${y}px) scale(.3) rotate(${turn * 2}deg)`, opacity: 0.9 },
-    ],
-    { duration: DURATION_MS, easing: 'cubic-bezier(.45,.05,.4,1)' },
-  ).onfinish = () => copy.remove();
+  const began = performance.now();
+  function move(now: number) {
+    const time = Math.min((now - began) / DURATION_MS, 1);
+    const end = getCentre(target!);
+    const x = (end.x - start.x) * easeInOut(time);
+    const y = (end.y - start.y) * easeIn(time);
+    const scale = 1 - (1 - END_SCALE) * easeInOut(time);
+    copy.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    copy.style.opacity = String(time > 0.85 ? (1 - time) / 0.15 : 1);
+    if (time < 1) requestAnimationFrame(move);
+    else copy.remove();
+  }
+  requestAnimationFrame(move);
 }
