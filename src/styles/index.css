@@ -85,7 +85,9 @@
     ::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+      /* 0s, not a tiny time: every element has transition-property all, so any time at all would
+         let every change animate, and a size read right after a change would still be the old one. */
+      transition-duration: 0s !important;
     }
   }
 }
