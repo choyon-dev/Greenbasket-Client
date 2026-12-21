@@ -1,11 +1,11 @@
 import { House, LayoutDashboard, Store, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
-import { CartIcon } from '@/features/cart/cart-icon';
+import { CartCountWords, CartIcon } from '@/features/cart/cart-icon';
 import { useCart, useCartOwner } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
 import { LANDING_PATHS } from '@/features/session/landing-path';
-import { formatCount, formatTaka } from '@/lib/format';
+import { formatTaka } from '@/lib/format';
 
 const ITEM =
   'flex h-16 w-full cursor-pointer flex-col items-center justify-center gap-1 border-t-3 border-transparent text-xs font-semibold text-base-content/75 aria-[current=page]:border-base-content aria-[current=page]:text-base-content';
@@ -31,15 +31,12 @@ function CartItem() {
 
   return (
     <li>
-      <button
-        type="button"
-        data-cart-target
-        aria-label={`Cart, ${formatCount(count, 'item')}${count > 0 ? `, ${label}` : ''}`}
-        className={ITEM}
-        onClick={open}
-      >
-        <CartIcon count={count} />
+      <button type="button" data-cart-target className={ITEM} onClick={open}>
+        {/* Read as "Cart, 2 items, ৳550", or "Cart, 0 items" without a total. */}
+        {count > 0 && <span className="sr-only">Cart,</span>} <CartIcon count={count} />{' '}
+        {count > 0 && <CartCountWords count={count} />}{' '}
         <span className="tabular-nums">{label}</span>
+        {count === 0 && <span className="sr-only">, 0 items</span>}
       </button>
     </li>
   );

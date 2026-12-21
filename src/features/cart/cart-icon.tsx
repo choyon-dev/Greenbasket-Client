@@ -1,6 +1,6 @@
 import { ShoppingBag } from 'lucide-react';
 
-/** A bag with the number of items. The button around it says the number in words. */
+/** A bag with the number of items. `CartCountWords` follows it, for screen readers. */
 export function CartIcon({ count }: { count: number }) {
   return (
     <span className="relative">
@@ -14,6 +14,19 @@ export function CartIcon({ count }: { count: number }) {
           {count}
         </span>
       )}
+    </span>
+  );
+}
+
+/**
+ * Hidden words after the visible number, so that the button is read as "2 items" and its name
+ * contains what people see. Without items there is no number to see, so the words say it. Put a
+ * space before and after it, between the elements: a space inside a hidden span gets lost.
+ */
+export function CartCountWords({ count }: { count: number }) {
+  return (
+    <span className="sr-only">
+      {count === 0 ? '0 items,' : `${count === 1 ? 'item' : 'items'},`}
     </span>
   );
 }

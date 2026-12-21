@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router';
-import { CartIcon } from '@/features/cart/cart-icon';
+import { CartCountWords, CartIcon } from '@/features/cart/cart-icon';
 import { useCart, useCartOwner } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
 import { SearchBox } from '@/features/catalogue/search-box';
-import { formatCount, formatTaka } from '@/lib/format';
+import { formatTaka } from '@/lib/format';
 import { AccountMenu } from './account-menu';
 import type { Ground } from './ground';
 import { useNavigation } from './navigation';
@@ -40,14 +40,14 @@ function CartButton({ onChange }: { onChange: () => void }) {
       ref={buttonRef}
       type="button"
       data-cart-target
-      aria-label={`My cart, ${formatCount(count ?? 0, 'item')}, ${subtotal}`}
       className={`hidden h-12 cursor-pointer items-center gap-4 rounded-field px-5 font-bold tabular-nums transition-colors duration-500 lg:flex ${
         count ? 'bg-[var(--aisle-ink)] text-[color:var(--aisle-ground)]' : 'surface-aisle-chip'
       }`}
       onClick={open}
     >
-      <CartIcon count={count ?? 0} />
-      <span>{subtotal}</span>
+      {/* Read as "My cart, 2 items, ৳550", from the words that people see and hidden ones. */}
+      <span className="sr-only">My cart,</span> <CartIcon count={count ?? 0} />{' '}
+      <CartCountWords count={count ?? 0} /> <span>{subtotal}</span>
     </button>
   );
 }
