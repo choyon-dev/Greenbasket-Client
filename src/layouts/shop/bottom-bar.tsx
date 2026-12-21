@@ -1,6 +1,8 @@
-import { House, LayoutDashboard, Store, UserRound } from 'lucide-react';
+import { House, LayoutDashboard, MessageCircleQuestion, Store, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
+import { useCanAsk } from '@/features/assistant/assistant-button';
+import { useAssistant } from '@/features/assistant/assistant-context';
 import { CartCountWords, CartIcon } from '@/features/cart/cart-icon';
 import { useCart, useCartOwner } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
@@ -42,10 +44,25 @@ function CartItem() {
   );
 }
 
+/** Opens the chat. Here on a phone and tablet, where a floating button would cover products. */
+function AskItem() {
+  const { open } = useAssistant();
+  return (
+    <li>
+      <button type="button" className={ITEM} onClick={() => open()}>
+        <MessageCircleQuestion aria-hidden="true" className={ICON} />
+        Ask
+        <span className="sr-only">the shopping assistant</span>
+      </button>
+    </li>
+  );
+}
+
 /** The main links of a phone, within reach of the thumb. */
 export function BottomBar() {
   const { kind } = useCartOwner();
   const isStaff = kind === 'staff';
+  const canAsk = useCanAsk();
 
   return (
     <nav
@@ -55,6 +72,7 @@ export function BottomBar() {
       <ul className="mx-auto grid max-w-lg auto-cols-fr grid-flow-col">
         <BarLink to="/" label="Home" icon={<House aria-hidden="true" className={ICON} />} />
         <BarLink to="/shop" label="Shop" icon={<Store aria-hidden="true" className={ICON} />} />
+        {canAsk && <AskItem />}
         {!isStaff && <CartItem />}
         {isStaff ? (
           <BarLink

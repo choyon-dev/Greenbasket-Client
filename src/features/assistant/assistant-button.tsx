@@ -6,33 +6,44 @@ import { useStore } from '@/features/store/use-store';
 import { AssistantChat } from './assistant-chat';
 import { useAssistant } from './assistant-context';
 
-/** Pages about an order or an account, where the button would only cover the content. */
+/** Pages about an order or an account, where a floating button would only cover the content. */
 const NOT_SHOPPING = ['/account', '/checkout', '/payment'];
 
-/** The way into the chat, on the shopping pages, while the store has the assistant on. */
-export function AssistantButton() {
+/** Whether this visitor may use the assistant: the store has it on, and staff have no use for it. */
+export function useCanAsk(): boolean {
   const { data: store } = useStore();
   const { kind } = useCartOwner();
-  const { isOpen, open } = useAssistant();
-  const { data: home } = useHomePage();
-  const { pathname } = useLocation();
-  const isShopping = !NOT_SHOPPING.some((start) => pathname.startsWith(start));
-  if (!store?.isAssistantEnabled || kind === 'staff' || !isShopping) return null;
+  return store?.isAssistantEnabled === true && kind !== 'staff';
+}
 
+/** The chat itself, wherever it was opened from: the bar of a phone, a button or the home page. */
+export function AssistantMount() {
+  const canAsk = useCanAsk();
+  const { isOpen } = useAssistant();
+  const { data: home } = useHomePage();
+  if (!canAsk || !isOpen) return null;
   const section = home?.sections.find(({ key }) => key === 'assistant');
-  const suggestions = section?.key === 'assistant' ? section.items : [];
+  return <AssistantChat suggestions={section?.key === 'assistant' ? section.items : []} />;
+}
+
+/**
+ * The floating way into the chat on a computer. A phone or tablet has it in the bar at the bottom
+ * instead, where it covers nothing.
+ */
+export function AssistantButton() {
+  const canAsk = useCanAsk();
+  const { open } = useAssistant();
+  const { pathname } = useLocation();
+  if (!canAsk || NOT_SHOPPING.some((start) => pathname.startsWith(start))) return null;
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => open()}
-        className="btn fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 h-12 rounded-full px-5 shadow-lg btn-primary lg:right-6 lg:bottom-6"
-      >
-        <MessageCircleQuestion aria-hidden="true" className="size-5" />
-        Ask
-        <span className="sr-only">the shopping assistant</span>
-      </button>
-      {isOpen && <AssistantChat suggestions={suggestions} />}
-    </>
+    <button
+      type="button"
+      onClick={() => open()}
+      className="btn fixed right-6 bottom-6 z-20 hidden h-12 rounded-full px-5 shadow-lg btn-primary lg:inline-flex"
+    >
+      <MessageCircleQuestion aria-hidden="true" className="size-5" />
+      Ask
+      <span className="sr-only">the shopping assistant</span>
+    </button>
   );
 }

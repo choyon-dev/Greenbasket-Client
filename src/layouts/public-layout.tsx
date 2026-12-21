@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Outlet, ScrollRestoration } from 'react-router';
 import { MessageRegion } from '@/components/message-region';
-import { AssistantButton } from '@/features/assistant/assistant-button';
+import { AssistantButton, AssistantMount } from '@/features/assistant/assistant-button';
 import { AssistantProvider } from '@/features/assistant/assistant-context';
 import { CartPanel } from '@/features/cart/cart-panel';
 import { useGuestCartSync } from '@/features/cart/use-cart';
@@ -41,6 +41,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
         <MessageRegion />
         {cartPanel.isOpen && <CartPanel onClose={cartPanel.close} />}
         <AssistantButton />
+        <AssistantMount />
         <ScrollRestoration />
       </div>
     </AssistantProvider>
