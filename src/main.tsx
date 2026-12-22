@@ -10,6 +10,13 @@ import { App } from './app/app';
 const container = document.getElementById('root');
 if (!container) throw new Error('The #root element is missing from index.html.');
 
+// Only the build: in development, a worker would keep serving pages after the code changed.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js');
+  });
+}
+
 createRoot(container).render(
   <StrictMode>
     <App />
