@@ -27,6 +27,7 @@ const storeSchema = z.object({
   isAssistantEnabled: z.boolean(),
   hasBlog: z.boolean(),
   hasNewsletter: z.boolean(),
+  canUploadImages: z.boolean(),
 });
 
 export const STORE_QUERY_KEY = ['store'];

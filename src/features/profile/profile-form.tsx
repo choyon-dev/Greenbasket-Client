@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
 import { FormField } from '@/components/form-fields';
+import { PhotoUpload } from './photo-upload';
 import {
   currentUserQuery,
   currentUserSchema,
@@ -60,7 +61,11 @@ function getDefaults(user: CurrentUser): FormInput {
 
 export function ProfileForm({ user }: { user: CurrentUser }) {
   const queryClient = useQueryClient();
-  const { register, handleSubmit, reset, formState } = useForm<FormInput, unknown, FormValues>({
+  const { register, handleSubmit, reset, resetField, formState } = useForm<
+    FormInput,
+    unknown,
+    FormValues
+  >({
     resolver: zodResolver(profileSchema),
     defaultValues: getDefaults(user),
   });
@@ -95,6 +100,10 @@ export function ProfileForm({ user }: { user: CurrentUser }) {
             autoComplete="tel"
             error={errors.phone?.message}
             {...register('phone')}
+          />
+          <PhotoUpload
+            user={user}
+            onUploaded={(url) => resetField('photoUrl', { defaultValue: url })}
           />
           <div className="sm:col-span-2">
             <FormField
