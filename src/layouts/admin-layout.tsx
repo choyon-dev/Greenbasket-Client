@@ -41,7 +41,7 @@ export function AdminLayout() {
       </dialog>
 
       <main id="main" tabIndex={-1} className="min-w-0 outline-none">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
+        <div className="flex flex-col gap-6 px-2.5 py-6 sm:py-8">
           <Outlet />
         </div>
       </main>
