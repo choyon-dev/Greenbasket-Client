@@ -15,6 +15,7 @@ import {
   getCheckoutDefaults,
   type CheckoutFormValues,
 } from '@/features/checkout/checkout-form';
+import { AddressPicker } from '@/features/addresses/address-picker';
 import { useCart } from '@/features/cart/use-cart';
 import { CouponField } from '@/features/checkout/coupon-field';
 import { OrderSummary } from '@/features/checkout/order-summary';
@@ -218,6 +219,13 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
         onSubmit={(event) => void handleSubmit(onSubmit)(event)}
       >
         <Step number={1} title="Delivery">
+          <AddressPicker
+            onPick={(address) => {
+              for (const [field, value] of Object.entries(address)) {
+                setValue(field as keyof typeof address, value, { shouldValidate: true });
+              }
+            }}
+          />
           <FormField
             label="Name"
             autoComplete="name"

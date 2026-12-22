@@ -4,6 +4,7 @@ const links = [
   { to: '/account', label: 'Overview', end: true },
   { to: '/account/orders', label: 'My orders' },
   { to: '/account/saved', label: 'Saved' },
+  { to: '/account/addresses', label: 'Addresses' },
   { to: '/account/profile', label: 'Profile' },
 ];
 
