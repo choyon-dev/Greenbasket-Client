@@ -26,6 +26,7 @@ const storeSchema = z.object({
   isOnlinePaymentEnabled: z.boolean(),
   isAssistantEnabled: z.boolean(),
   hasBlog: z.boolean(),
+  hasNewsletter: z.boolean(),
 });
 
 export const STORE_QUERY_KEY = ['store'];

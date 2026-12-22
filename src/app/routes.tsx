@@ -120,6 +120,10 @@ const adminRoutes: RouteObject = {
             path: 'customers',
             ...lazyPage(() => import('@/pages/admin/customers-page'), 'CustomersPage'),
           },
+          {
+            path: 'newsletter',
+            ...lazyPage(() => import('@/pages/admin/newsletter-page'), 'AdminNewsletterPage'),
+          },
         ]),
         withPermission('staff.manage', [
           { path: 'staff', ...lazyPage(() => import('@/pages/admin/staff-page'), 'StaffPage') },
@@ -228,6 +232,10 @@ export const routes: RouteObject[] = [
           { path: 'shop/*', ...lazyPage(() => import('@/pages/shop-page'), 'ShopPage') },
           { path: 'cart', ...lazyPage(() => import('@/pages/cart-page'), 'CartPage') },
           { path: 'blog', ...lazyPage(() => import('@/pages/blog-page'), 'BlogPage') },
+          {
+            path: 'newsletter',
+            ...lazyPage(() => import('@/pages/newsletter-page'), 'NewsletterPage'),
+          },
           { path: 'blog/:slug', ...lazyPage(() => import('@/pages/post-page'), 'PostPage') },
           {
             path: 'pages/:slug',

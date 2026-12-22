@@ -4,6 +4,7 @@ import { getCategoryPath } from '@/features/catalogue/category-tree';
 import { useFooterPages } from '@/features/content/footer-pages';
 import { LargeWord } from '@/features/home/large-word';
 import { useStore } from '@/features/store/use-store';
+import { NewsletterForm } from '@/features/newsletter/newsletter-form';
 import { FooterFacts } from './footer-facts';
 import { FooterGroup } from './footer-group';
 import { useNavigation } from './navigation';
@@ -94,6 +95,7 @@ export function ShopFooter() {
     >
       <div className="mx-auto flex max-w-[86rem] flex-col gap-8 px-4 pt-10 sm:px-6 lg:gap-12 lg:pt-14">
         <FooterFacts />
+        <NewsletterForm tone="dark" />
         <div className="grid border-t border-current/20 pt-2 lg:grid-cols-4 lg:gap-8 lg:pt-10">
           <div className="lg:order-last">
             <ContactGroup />
