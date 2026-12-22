@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
 import { apiRequest } from '@/lib/api-client';
 
+/**
+ * Newer fields have defaults, so a shop whose server is a release behind (during a deploy) still
+ * works, with the newer features off.
+ */
 const storeSchema = z.object({
   storeName: z.string(),
   shortDescription: z.string().nullable(),
@@ -18,16 +22,16 @@ const storeSchema = z.object({
   socialLinks: z.array(z.object({ label: z.string(), url: z.string() })),
   deliveryCharge: z.number(),
   freeDeliveryThreshold: z.number().nullable(),
-  acceptsCashOnDelivery: z.boolean(),
-  isAcceptingOrders: z.boolean(),
-  pausedMessage: z.string().nullable(),
-  minimumOrderAmount: z.number().nullable(),
+  acceptsCashOnDelivery: z.boolean().default(true),
+  isAcceptingOrders: z.boolean().default(true),
+  pausedMessage: z.string().nullable().default(null),
+  minimumOrderAmount: z.number().nullable().default(null),
   isGoogleSignInEnabled: z.boolean(),
   isOnlinePaymentEnabled: z.boolean(),
   isAssistantEnabled: z.boolean(),
   hasBlog: z.boolean(),
-  hasNewsletter: z.boolean(),
-  canUploadImages: z.boolean(),
+  hasNewsletter: z.boolean().default(false),
+  canUploadImages: z.boolean().default(false),
 });
 
 export const STORE_QUERY_KEY = ['store'];
