@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { getLoginPath } from '@/features/session/return-path';
 import { formatTaka } from '@/lib/format';
 import type { Cart } from './cart';
-import { ProgressBar, useFreeDelivery } from './free-delivery';
+import { ProgressBar, useFreeDelivery, useMinimumOrder } from './free-delivery';
 import { useCartOwner } from './use-cart';
 
 export const CHECKOUT_PATH = '/checkout';
@@ -19,6 +19,7 @@ function Amount({ value, free }: { value: number | null; free?: string }) {
 export function CartSummary({ cart }: { cart: Cart }) {
   const { kind } = useCartOwner();
   const freeDelivery = useFreeDelivery(cart.itemsSubtotal);
+  const missingForMinimum = useMinimumOrder(cart.itemsSubtotal);
   const hasIssue = cart.items.some(({ issue }) => issue !== null);
   // Guests sign in first and come back to checkout.
   const checkoutPath = kind === 'customer' ? CHECKOUT_PATH : getLoginPath(CHECKOUT_PATH);
@@ -62,7 +63,12 @@ export function CartSummary({ cart }: { cart: Cart }) {
         </div>
       </dl>
       <p className="text-sm text-base-content/75">Add a coupon at checkout.</p>
-      {cart.canCheckout ? (
+      {missingForMinimum && (
+        <p role="status" className="font-semibold">
+          {missingForMinimum}
+        </p>
+      )}
+      {cart.canCheckout && !missingForMinimum ? (
         <Link to={checkoutPath} className="btn btn-lg btn-primary">
           {kind === 'customer' ? 'Go to checkout' : 'Sign in to check out'}
         </Link>

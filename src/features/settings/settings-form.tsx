@@ -4,7 +4,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
-import { FormField, TakaField, TextareaField } from '@/components/form-fields';
+import { FormField, TakaField, TextareaField, ToggleField } from '@/components/form-fields';
 import { aisleColourSchema } from '@/features/catalogue/aisle-colour';
 import { ColourField } from '@/features/categories/colour-field';
 import { SingleImageField } from '@/features/uploads/image-picker';
@@ -51,6 +51,12 @@ const settingsFormSchema = z.object({
     ),
   ]),
   deliveryNote: optionalText(500),
+  isAcceptingOrders: z.boolean(),
+  pausedMessage: optionalText(300),
+  acceptsCashOnDelivery: z.boolean(),
+  minimumOrderAmount: emptyToNull(
+    takaSchema.refine((paisa) => paisa > 0, 'Enter an amount above zero, or leave it empty.'),
+  ),
   defaultLowStockThreshold: wholeNumberSchema,
   notificationEmail: emptyToNull(emailSchema),
 });
@@ -77,6 +83,10 @@ function getDefaults(settings: StoreSettings): FormInput {
     freeDeliveryThreshold: toTakaText(settings.freeDeliveryThreshold),
     deliveryAreas: settings.deliveryAreas.join('\n'),
     deliveryNote: settings.deliveryNote ?? '',
+    isAcceptingOrders: settings.isAcceptingOrders,
+    pausedMessage: settings.pausedMessage ?? '',
+    acceptsCashOnDelivery: settings.acceptsCashOnDelivery,
+    minimumOrderAmount: toTakaText(settings.minimumOrderAmount),
     defaultLowStockThreshold: String(settings.defaultLowStockThreshold),
     notificationEmail: settings.notificationEmail ?? '',
   };
@@ -236,6 +246,36 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             label="Note about delivery"
             error={errors.deliveryNote?.message}
             {...register('deliveryNote')}
+          />
+        </div>
+      </Card>
+
+      <Card
+        title="Orders and payment"
+        description="Card payment is offered while Stripe is connected under Integrations."
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ToggleField
+            label="Take new orders"
+            hint="Switch it off for a holiday. Visitors can still browse."
+            {...register('isAcceptingOrders')}
+          />
+          <TextareaField
+            label="Message while orders are paused"
+            hint="Leave it empty for a general message."
+            error={errors.pausedMessage?.message}
+            {...register('pausedMessage')}
+          />
+          <ToggleField
+            label="Accept cash on delivery"
+            hint="Without it, customers can only pay by card."
+            {...register('acceptsCashOnDelivery')}
+          />
+          <TakaField
+            label="Smallest order"
+            hint="For the products, before coupons. Leave it empty for no minimum."
+            error={errors.minimumOrderAmount?.message}
+            {...register('minimumOrderAmount')}
           />
         </div>
       </Card>

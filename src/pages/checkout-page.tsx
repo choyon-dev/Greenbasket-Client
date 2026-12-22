@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
@@ -20,6 +20,7 @@ import { CouponField } from '@/features/checkout/coupon-field';
 import { OrderSummary } from '@/features/checkout/order-summary';
 import { startPayment } from '@/features/checkout/payment-api';
 import { useCurrentUser, type CurrentUser } from '@/features/session/use-current-user';
+import { DEFAULT_PAUSED_MESSAGE } from '@/features/store/orders-paused-banner';
 import { PageTitle } from '@/features/store/page-title';
 import { useStore } from '@/features/store/use-store';
 import { ApiError } from '@/lib/api-client';
@@ -94,11 +95,30 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
   const saveDetails = useSaveDeliveryDetails();
   const [isLeaving, setIsLeaving] = useState(false);
   const [changedTotal, setChangedTotal] = useState<number>();
-  const { register, handleSubmit, formState, control } = useForm<CheckoutFormValues>({
+  const { register, handleSubmit, formState, control, setValue } = useForm<CheckoutFormValues>({
     resolver: zodResolver(checkoutFormSchema),
     defaultValues: getCheckoutDefaults(user),
   });
   const paymentMethod = useWatch({ control, name: 'paymentMethod' });
+  const acceptsCash = store?.acceptsCashOnDelivery !== false;
+
+  // Without cash on delivery, the card is the only choice.
+  useEffect(() => {
+    if (!acceptsCash) setValue('paymentMethod', 'stripe');
+  }, [acceptsCash, setValue]);
+
+  if (store && !store.isAcceptingOrders) {
+    return (
+      <div className="flex max-w-xl flex-col gap-4 py-10">
+        <p role="alert" className="rounded-box bg-tint-butter px-4 py-3 font-medium">
+          {store.pausedMessage ?? DEFAULT_PAUSED_MESSAGE}
+        </p>
+        <Link to="/cart" className="btn w-fit">
+          Back to the cart
+        </Link>
+      </div>
+    );
+  }
 
   if (
     (isCartEmpty && !isCartMoving) ||
@@ -135,6 +155,15 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
   const total = quote.data.grandTotal;
   const isCardOffered = store?.isOnlinePaymentEnabled === true;
   const isCard = paymentMethod === 'stripe';
+  const canPay = acceptsCash || (isCardOffered && quote.data.canPayOnline);
+  const minimum = store?.minimumOrderAmount ?? null;
+  const missingForMinimum = minimum === null ? 0 : minimum - quote.data.itemsSubtotal;
+  const blocker =
+    missingForMinimum > 0
+      ? `The smallest order is ${formatTaka(minimum ?? 0)}. Add ${formatTaka(missingForMinimum)} more to the cart.`
+      : canPay
+        ? null
+        : 'This order cannot be paid right now. Please try again later.';
   const isBusy = placeOrder.isPending || isLeaving;
 
   const onSubmit = async (values: CheckoutFormValues) => {
@@ -240,12 +269,14 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
         <Step number={2} title="Payment">
           <fieldset className="flex flex-col gap-3">
             <legend className="sr-only">How do you want to pay?</legend>
-            <PaymentChoice
-              value="cod"
-              title="Cash on delivery"
-              text="Pay the rider when your groceries arrive."
-              register={register}
-            />
+            {acceptsCash && (
+              <PaymentChoice
+                value="cod"
+                title="Cash on delivery"
+                text="Pay the rider when your groceries arrive."
+                register={register}
+              />
+            )}
             {isCardOffered && (
               <PaymentChoice
                 value="stripe"
@@ -276,11 +307,16 @@ function CheckoutForm({ user }: { user: CurrentUser }) {
             </p>
           )}
           {orderError && <ErrorNotice error={orderError} />}
+          {blocker && (
+            <p role="alert" className="rounded-field bg-tint-butter px-4 py-3 font-medium">
+              {blocker}
+            </p>
+          )}
           <button
             type="submit"
             form={FORM_ID}
             className="btn btn-lg btn-primary"
-            disabled={isBusy || quote.isFetching}
+            disabled={isBusy || quote.isFetching || blocker !== null}
           >
             {isBusy && <span className="loading loading-sm loading-spinner" />}
             {isBusy

@@ -27,3 +27,11 @@ export function ProgressBar({ progress, className }: { progress: number; classNa
     </span>
   );
 }
+
+/** What is missing for the smallest order of the store, or null when nothing is. */
+export function useMinimumOrder(subtotal: number): string | null {
+  const { data: store } = useStore();
+  const minimum = store?.minimumOrderAmount;
+  if (!minimum || subtotal >= minimum) return null;
+  return `The smallest order is ${formatTaka(minimum)}. Add ${formatTaka(minimum - subtotal)} more.`;
+}

@@ -5,12 +5,13 @@ import { ErrorNotice } from '@/components/error-notice';
 import { Sheet } from '@/components/sheet';
 import { formatTaka } from '@/lib/format';
 import { CartLine } from './cart-line';
-import { ProgressBar, useFreeDelivery } from './free-delivery';
+import { ProgressBar, useFreeDelivery, useMinimumOrder } from './free-delivery';
 import { useCart } from './use-cart';
 
 function CartContent({ onClose }: { onClose: () => void }) {
   const { data: cart, error, refetch } = useCart();
   const freeDelivery = useFreeDelivery(cart?.itemsSubtotal ?? 0);
+  const missingForMinimum = useMinimumOrder(cart?.itemsSubtotal ?? 0);
 
   if (!cart) {
     return error ? (
@@ -51,6 +52,7 @@ function CartContent({ onClose }: { onClose: () => void }) {
             <ProgressBar progress={freeDelivery.progress} className="w-full" />
           </div>
         )}
+        {missingForMinimum && <p className="font-semibold">{missingForMinimum}</p>}
         {cart.productSavings > 0 && (
           <p className="flex justify-between">
             <span>You save</span>

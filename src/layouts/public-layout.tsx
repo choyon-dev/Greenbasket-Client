@@ -8,6 +8,7 @@ import { useGuestCartSync } from '@/features/cart/use-cart';
 import { useCartPanel } from '@/features/cart/use-cart-panel';
 import { useMergeGuestCart } from '@/features/cart/use-merge-guest-cart';
 import { ApiStatusBanner } from '@/features/health/api-status-banner';
+import { OrdersPausedBanner } from '@/features/store/orders-paused-banner';
 import type { Ground, GroundContext } from './shop/ground';
 import { BottomBar } from './shop/bottom-bar';
 import { ShopFooter } from './shop/shop-footer';
@@ -32,6 +33,7 @@ export function PublicLayout({ children }: { children?: ReactNode }) {
           Skip to content
         </a>
         <ApiStatusBanner />
+        <OrdersPausedBanner />
         <ShopHeader ground={ground} />
         <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children ?? <Outlet context={context} />}

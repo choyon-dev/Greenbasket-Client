@@ -7,7 +7,8 @@ import { formatTaka } from '@/lib/format';
 export function FooterFacts() {
   const { data: store } = useStore();
   if (!store) return null;
-  const { deliveryCharge, freeDeliveryThreshold, isOnlinePaymentEnabled } = store;
+  const { deliveryCharge, freeDeliveryThreshold, isOnlinePaymentEnabled, acceptsCashOnDelivery } =
+    store;
 
   const facts: { icon: ReactNode; text: string }[] = [
     {
@@ -17,8 +18,7 @@ export function FooterFacts() {
     ...(freeDeliveryThreshold && deliveryCharge > 0
       ? [{ icon: <Gift />, text: `Free delivery from ${formatTaka(freeDeliveryThreshold)}` }]
       : []),
-    // Every order can be paid at the door.
-    { icon: <Banknote />, text: 'Cash on delivery' },
+    ...(acceptsCashOnDelivery ? [{ icon: <Banknote />, text: 'Cash on delivery' }] : []),
     ...(isOnlinePaymentEnabled ? [{ icon: <CreditCard />, text: 'Card payment' }] : []),
   ];
 
