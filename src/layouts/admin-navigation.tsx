@@ -1,8 +1,7 @@
-import { LogOut, UserRound } from 'lucide-react';
+import { UserRound } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { Logo } from '@/features/store/logo';
 import { useCan } from '@/features/session/permissions';
-import { useSignOut } from '@/features/session/use-sign-out';
 import { ADMIN_PAGES } from './admin-pages';
 
 interface AdminNavigationProps {
@@ -11,7 +10,6 @@ interface AdminNavigationProps {
 }
 
 export function AdminNavigation({ onNavigate }: AdminNavigationProps) {
-  const signOut = useSignOut();
   const can = useCan();
   const links = [
     ...ADMIN_PAGES.filter(({ permission }) => can(permission)),
@@ -40,15 +38,6 @@ export function AdminNavigation({ onNavigate }: AdminNavigationProps) {
           ))}
         </ul>
       </nav>
-      <button
-        type="button"
-        disabled={signOut.isPending}
-        onClick={() => signOut.mutate()}
-        className="flex items-center gap-3 rounded-full px-4 py-2.5 font-medium transition-colors hover:bg-white/10 focus-visible:outline-leaf"
-      >
-        <LogOut aria-hidden="true" className="size-5" />
-        {signOut.isPending ? 'Signing out…' : 'Sign out'}
-      </button>
     </div>
   );
 }
