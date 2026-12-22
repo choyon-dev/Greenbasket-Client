@@ -1,17 +1,43 @@
-import { ImagePlus } from 'lucide-react';
+import { ImageOff, ImagePlus } from 'lucide-react';
 import { useId, useState } from 'react';
+import { Link } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
 import { httpsUrlSchema } from '@/lib/form-schemas';
-import { useImageUpload } from './use-image-upload';
+import { useCan } from '@/features/session/permissions';
+import { useImageUpload, useUploadsAvailable } from './use-image-upload';
 
 interface ImagePickerProps {
   label: string;
   onPick: (url: string) => void;
 }
 
+/** Says why the computer cannot be used, and who can change that. */
+function UploadsOff() {
+  const can = useCan();
+  return (
+    <p className="flex items-start gap-3 rounded-box bg-base-200 px-4 py-3 text-sm">
+      <ImageOff aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      <span>
+        Uploads from your computer are off.{' '}
+        {can('integrations.edit') ? (
+          <>
+            <Link to="/admin/integrations" className="link font-medium">
+              Connect Cloudinary
+            </Link>{' '}
+            to turn them on, or paste an image address below.
+          </>
+        ) : (
+          'Ask the owner to connect Cloudinary, or paste an image address below.'
+        )}
+      </span>
+    </p>
+  );
+}
+
 /** Adds an image from the computer, or one that is already online. */
 export function ImagePicker({ label, onPick }: ImagePickerProps) {
   const upload = useImageUpload(onPick);
+  const canUpload = useUploadsAvailable();
   const fileId = useId();
   const [address, setAddress] = useState('');
   const [addressError, setAddressError] = useState<string>();
@@ -29,30 +55,38 @@ export function ImagePicker({ label, onPick }: ImagePickerProps) {
 
   return (
     <div className="flex flex-col gap-3">
-      <input
-        id={fileId}
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="peer sr-only"
-        disabled={upload.isPending}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) upload.mutate(file);
-          // Allows the same file to be chosen again after a failure.
-          event.target.value = '';
-        }}
-      />
-      <label
-        htmlFor={fileId}
-        className="flex cursor-pointer items-center justify-center gap-3 rounded-box border-2 border-dashed border-base-300 px-4 py-6 text-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:bg-base-200"
-      >
-        <ImagePlus aria-hidden="true" className="size-6 shrink-0" />
-        <span>
-          <span className="font-medium">{upload.isPending ? 'Uploading…' : label}</span>
-          <span className="block text-sm text-base-content/75">JPEG, PNG or WebP, up to 2 MB</span>
-        </span>
-      </label>
-      {upload.error && <ErrorNotice error={upload.error} />}
+      {canUpload ? (
+        <>
+          <input
+            id={fileId}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="peer sr-only"
+            disabled={upload.isPending}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) upload.mutate(file);
+              // Allows the same file to be chosen again after a failure.
+              event.target.value = '';
+            }}
+          />
+          <label
+            htmlFor={fileId}
+            className="flex cursor-pointer items-center justify-center gap-3 rounded-box border-2 border-dashed border-base-300 px-4 py-6 text-center transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:bg-base-200"
+          >
+            <ImagePlus aria-hidden="true" className="size-6 shrink-0" />
+            <span>
+              <span className="font-medium">{upload.isPending ? 'Uploading…' : label}</span>
+              <span className="block text-sm text-base-content/75">
+                JPEG, PNG or WebP, up to 2 MB
+              </span>
+            </span>
+          </label>
+          {upload.error && <ErrorNotice error={upload.error} />}
+        </>
+      ) : (
+        <UploadsOff />
+      )}
 
       <div className="flex flex-col gap-1.5">
         <div className="join w-full">
