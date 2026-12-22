@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { toCartProduct } from '@/features/cart/cart';
 import { QuantityControl } from '@/features/cart/quantity-control';
+import { WishlistButton } from '@/features/wishlist/wishlist-button';
 import { getProductPath, useCategories, type Product } from './catalogue-api';
 import { DetailsHint, DiscountLabel, OfferEnd, Price, Rating, StockNote } from './product-facts';
 import { ProductPicture } from './product-picture';
@@ -51,6 +52,10 @@ export function ProductCard({
       />
       <div className="absolute top-2 left-2">
         <DiscountLabel product={product} />
+      </div>
+      {/* Above the link that covers the card. */}
+      <div className="absolute top-2 right-2 z-10">
+        <WishlistButton productId={product.id} productName={name} />
       </div>
       <Heading className="leading-snug font-semibold break-words">
         <Link to={getProductPath(slug)} className="after:absolute after:inset-0 hover:underline">

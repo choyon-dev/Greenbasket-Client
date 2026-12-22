@@ -30,6 +30,7 @@ export function useNavigation() {
     accountLinks = [
       { to: LANDING_PATHS.customer, label: 'My account', end: true },
       { to: '/account/orders', label: 'My orders' },
+      { to: '/account/saved', label: 'Saved' },
       { to: '/account/profile', label: 'Profile' },
     ];
   } else if (user === null) {

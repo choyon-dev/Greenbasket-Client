@@ -168,6 +168,7 @@ const accountRoutes: RouteObject = {
           path: 'orders/:orderId',
           ...lazyPage(() => import('@/pages/account/my-order-page'), 'MyOrderPage'),
         },
+        { path: 'saved', ...lazyPage(() => import('@/pages/account/saved-page'), 'SavedPage') },
         { path: 'profile', ...lazyPage(() => import('@/pages/profile-page'), 'ProfilePage') },
       ],
     },

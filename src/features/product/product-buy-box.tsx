@@ -1,6 +1,7 @@
 import { Star } from 'lucide-react';
 import { toCartProduct } from '@/features/cart/cart';
 import { QuantityControl } from '@/features/cart/quantity-control';
+import { WishlistButton } from '@/features/wishlist/wishlist-button';
 import type { Category, Product } from '@/features/catalogue/catalogue-api';
 import { useStore } from '@/features/store/use-store';
 import { formatCount, formatDate, formatTaka } from '@/lib/format';
@@ -77,6 +78,7 @@ export function ProductBuyBox({ product, category }: ProductBuyBoxProps) {
       <div className="max-w-sm">
         <QuantityControl product={toCartProduct(product)} tone="aisle" isWide />
       </div>
+      <WishlistButton productId={product.id} productName={product.name} isLabelled />
       {store?.freeDeliveryThreshold ? (
         <p>Free delivery on orders from {formatTaka(store.freeDeliveryThreshold)}.</p>
       ) : null}
