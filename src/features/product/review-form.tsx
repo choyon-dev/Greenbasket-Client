@@ -9,15 +9,17 @@ const RATING_WORDS = ['Poor', 'Not good', 'Fine', 'Good', 'Very good'] as const;
 interface ReviewFormProps {
   productId: string;
   review: OwnReview['review'];
+  /** A start for a new review, such as a draft from the assistant. */
+  draft?: { rating: number | null; text: string };
   onDone: () => void;
 }
 
 /** One review per customer and product. Writing again changes it, and staff read it again. */
-export function ReviewForm({ productId, review, onDone }: ReviewFormProps) {
+export function ReviewForm({ productId, review, draft, onDone }: ReviewFormProps) {
   const textId = useId();
   const ratingErrorId = useId();
-  const [rating, setRating] = useState(review?.rating ?? 0);
-  const [text, setText] = useState(review?.text ?? '');
+  const [rating, setRating] = useState(review?.rating ?? draft?.rating ?? 0);
+  const [text, setText] = useState(review?.text ?? draft?.text ?? '');
   const [isRatingMissing, setIsRatingMissing] = useState(false);
   const writeReview = useWriteReview(productId);
 

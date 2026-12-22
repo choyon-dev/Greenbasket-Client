@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { formatCount } from '@/lib/format';
 import { showMessage } from '@/lib/messages';
-import { fetchProductNames, mergeGuestCart } from './cart-api';
+import { fetchProductNames, mergeIntoCart } from './cart-api';
 import { readGuestCart, removeFromGuestCart } from './guest-cart';
 import { getCartKey, useCartOwner } from './use-cart';
 
@@ -29,7 +29,7 @@ export function useMergeGuestCart(): void {
   const { mutate } = useMutation({
     mutationKey: MERGE_KEY,
     mutationFn: async (owner: string) => ({
-      ...(await mergeGuestCart(readGuestCart())),
+      ...(await mergeIntoCart(readGuestCart())),
       cartKey: getCartKey(owner),
     }),
     retry: MAX_RETRIES,

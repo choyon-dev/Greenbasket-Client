@@ -4,6 +4,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { ListSkeleton } from '@/components/skeletons';
 import { useAccountSummary } from '@/features/account/account-api';
 import { MyOrderTable } from '@/features/account/my-order-table';
+import { AccountAssistantCard } from '@/features/assistant/account-assistant';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { useCurrentUser } from '@/features/session/use-current-user';
 import { PageTitle } from '@/features/store/page-title';
@@ -26,6 +27,7 @@ export function AccountOverviewPage() {
             listPath="/account/orders"
             statuses={CUSTOMER_STATUSES}
           />
+          <AccountAssistantCard />
           <Card
             title="Recent orders"
             action={

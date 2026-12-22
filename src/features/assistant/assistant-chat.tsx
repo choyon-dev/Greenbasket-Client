@@ -8,6 +8,7 @@ import { QuantityControl } from '@/features/cart/quantity-control';
 import { getProductPath, type Product } from '@/features/catalogue/catalogue-api';
 import { ProductPicture } from '@/features/catalogue/product-picture';
 import { formatTaka } from '@/lib/format';
+import { AssistantActions } from './assistant-actions';
 import { MAX_QUESTION_LENGTH } from './assistant-api';
 import { useAssistant, type ChatMessage } from './assistant-context';
 
@@ -38,7 +39,7 @@ function ProductRow({ product }: { product: Product }) {
   );
 }
 
-function Message({ message }: { message: ChatMessage }) {
+function Message({ message, onLeave }: { message: ChatMessage; onLeave: () => void }) {
   const isCustomer = message.from === 'customer';
   return (
     <m.li
@@ -69,9 +70,20 @@ function Message({ message }: { message: ChatMessage }) {
           ))}
         </ul>
       )}
+      {message.actions.length > 0 && (
+        <AssistantActions actions={message.actions} onLeave={onLeave} />
+      )}
     </m.li>
   );
 }
+
+/** What a signed-in customer can ask about the account. */
+export const ACCOUNT_QUESTIONS = [
+  'Where is my latest order?',
+  'Order my last delivery again',
+  'Plan this week from what I usually buy',
+  'Help me review what I bought',
+];
 
 interface AssistantChatProps {
   /** Questions that the store suggests, from the dashboard. */
@@ -80,7 +92,13 @@ interface AssistantChatProps {
 
 /** The chat with the shopping assistant, in a sheet over the shop. */
 export function AssistantChat({ suggestions }: AssistantChatProps) {
-  const { messages, isThinking, close, ask } = useAssistant();
+  const { messages, isThinking, close, ask, isAboutAccount, orderNumber, forgetOrder } =
+    useAssistant();
+  const questions = isAboutAccount
+    ? orderNumber
+      ? [`Where is order ${orderNumber}?`, `Can I still cancel order ${orderNumber}?`]
+      : [...ACCOUNT_QUESTIONS, ...suggestions]
+    : suggestions;
   const [text, setText] = useState('');
   const inputId = useId();
   const endRef = useRef<HTMLDivElement>(null);
@@ -99,14 +117,28 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
       <p className="rounded-field bg-base-200 px-3 py-2 text-sm">
         Answers come from an AI model. They are suggestions only and can be wrong, and prices and
         stock can change. The shop always shows what counts.
+        {isAboutAccount &&
+          ' It sees your orders, never your name, address or phone, and changes nothing until you press a button.'}
       </p>
+      {orderNumber && (
+        <p className="mt-2 flex items-center justify-between gap-2 rounded-field bg-tint-sky px-3 py-1 text-sm font-semibold">
+          About order {orderNumber}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={forgetOrder}>
+            Ask about everything
+          </button>
+        </p>
+      )}
       <div className="flex-1 py-4">
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p>Ask about products, recipes or what to buy for the week.</p>
-            {suggestions.length > 0 && (
+            <p>
+              {isAboutAccount
+                ? 'Ask about your orders, what to buy again, or products, recipes and the week ahead.'
+                : 'Ask about products, recipes or what to buy for the week.'}
+            </p>
+            {questions.length > 0 && (
               <ul aria-label="Questions to start with" className="flex flex-wrap gap-2">
-                {suggestions.map((suggestion) => (
+                {questions.map((suggestion) => (
                   <li key={suggestion}>
                     <button
                       type="button"
@@ -123,7 +155,7 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
         ) : (
           <ol aria-label="Conversation" aria-live="polite" className="flex flex-col gap-4">
             {messages.map((message) => (
-              <Message key={message.id} message={message} />
+              <Message key={message.id} message={message} onLeave={close} />
             ))}
           </ol>
         )}

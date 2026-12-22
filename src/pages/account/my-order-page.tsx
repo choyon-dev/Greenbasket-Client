@@ -5,6 +5,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { PageHeader } from '@/components/page-header';
 import { FormSkeleton } from '@/components/skeletons';
 import { useCancelMyOrder, useMyOrder } from '@/features/account/account-api';
+import { AskAboutOrderButton } from '@/features/assistant/account-assistant';
 import { PayNow } from '@/features/checkout/pay-now';
 import { CancelOrderForm } from '@/features/orders/cancel-order-form';
 import type { CustomerOrderDetails } from '@/features/orders/order-schemas';
@@ -106,9 +107,12 @@ export function MyOrderPage() {
             <RefundNotice payments={order.payments} />
             <PayNow order={order} />
             <Cancellation order={order} />
-            <Link to={`/account/orders/${order.id}/receipt`} className="link self-start">
-              Open receipt
-            </Link>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <AskAboutOrderButton orderNumber={order.orderNumber} />
+              <Link to={`/account/orders/${order.id}/receipt`} className="link">
+                Open receipt
+              </Link>
+            </div>
             <OrderItemsSection order={order} />
             <OrderDeliverySection order={order} />
             <OrderHistorySection history={order.statusHistory} />

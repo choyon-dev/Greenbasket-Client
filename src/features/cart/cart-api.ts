@@ -54,8 +54,13 @@ export function sendQuantity({ productId, from, to }: QuantityChange): Promise<C
 
 const mergeSchema = z.object({ cart: cartSchema, skippedProductIds: z.array(z.string()) });
 
-/** Repeating it changes nothing, so it is safe after a lost answer. */
-export function mergeGuestCart(items: GuestItem[]) {
+export type MergeResult = z.infer<typeof mergeSchema>;
+
+/**
+ * Puts products in the cart of the customer, such as a guest cart after login or a suggestion of the
+ * assistant. A product already there keeps the larger quantity, so repeating it changes nothing.
+ */
+export function mergeIntoCart(items: GuestItem[]) {
   return apiRequest('/cart/merge', { method: 'POST', body: { items }, schema: mergeSchema });
 }
 
