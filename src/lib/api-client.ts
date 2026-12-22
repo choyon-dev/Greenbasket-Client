@@ -137,6 +137,15 @@ export async function apiRequest<Data>(
   return parse(schema, successBodySchema.safeParse(body).data?.data, status);
 }
 
+/** For answers without the `data` part, such as those of Better Auth. */
+export async function apiRawRequest<Data>(
+  path: `/${string}`,
+  { schema, ...options }: RequestOptions & { schema: z.ZodType<Data> },
+): Promise<Data> {
+  const { status, body } = await send(path, options);
+  return parse(schema, body, status);
+}
+
 /** For requests that are answered without content. */
 export async function apiCommand(path: `/${string}`, options: RequestOptions): Promise<void> {
   await send(path, options);

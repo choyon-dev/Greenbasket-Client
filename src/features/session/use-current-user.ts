@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
-import { ApiError, apiRequest } from '@/lib/api-client';
+import { ApiError, apiRawRequest, apiRequest } from '@/lib/api-client';
 
 export const currentUserSchema = z.object({
   id: z.string(),
@@ -16,8 +16,21 @@ export const currentUserSchema = z.object({
 
 export type CurrentUser = z.infer<typeof currentUserSchema>;
 
+/**
+ * Better Auth answers `null` for a visitor, where `/me` answers 401, which the browser logs as an
+ * error on every page.
+ */
+async function hasSession(signal: AbortSignal): Promise<boolean> {
+  const session = await apiRawRequest('/auth/get-session', {
+    schema: z.object({}).nullable(),
+    signal,
+  });
+  return session !== null;
+}
+
 /** Null means "not signed in". Every other failure stays an error, so nobody is sent to login by mistake. */
 async function fetchCurrentUser(signal: AbortSignal): Promise<CurrentUser | null> {
+  if (!(await hasSession(signal))) return null;
   try {
     return await apiRequest('/me', { schema: currentUserSchema, signal });
   } catch (error) {
