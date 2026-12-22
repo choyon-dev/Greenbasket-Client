@@ -78,8 +78,6 @@ You need Node.js 22.22 or newer. The client needs no configuration; in developme
 | `npm run demo`     | The temporary demo shop, with the API from the server repository   |
 | `npm run test:e2e` | Browser tests in Chrome against a temporary shop                   |
 
-[GitHub Actions](.github/workflows/ci.yml) runs `npm run check` on every push to `main` and on every pull request. It also runs the browser tests when the repository secret `SERVER_REPO_TOKEN` holds a token that can read the server repository.
-
 ## Payment in test mode
 
 Card payments use Stripe in test mode, so no money moves. Use the card number `4242 4242 4242 4242`, any future date and any three digits. Cash on delivery works without any payment account.
