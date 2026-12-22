@@ -14,7 +14,8 @@ interface WishlistButtonProps {
 
 const ICON_LOOK =
   'btn btn-circle btn-sm border-0 bg-base-100/90 text-base-content shadow-sm hover:bg-base-100';
-const LABELLED_LOOK = 'btn min-h-11 w-fit gap-2 border-0 bg-base-100/90 text-base-content hover:bg-base-100';
+const LABELLED_LOOK =
+  'btn min-h-11 w-fit gap-2 border-0 bg-base-100/90 text-base-content hover:bg-base-100';
 
 /** Saves a product for later. Guests are asked to sign in; staff have no list. */
 export function WishlistButton({
