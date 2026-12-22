@@ -2,6 +2,7 @@ import { Minus, Plus } from 'lucide-react';
 import { useRef } from 'react';
 import { getQuantity, type CartProduct } from './cart';
 import { flyToCart } from './fly-to-cart';
+import { useIsShopPreview } from './shop-preview';
 import { useCart, useCartOwner, useCartActions } from './use-cart';
 
 const STEP_BUTTON =
@@ -28,13 +29,14 @@ export function QuantityControl({
   isWide = false,
 }: QuantityControlProps) {
   const { kind } = useCartOwner();
+  const isPreview = useIsShopPreview();
   const { data: cart } = useCart();
   const { changeBy } = useCartActions();
   const plusRef = useRef<HTMLButtonElement>(null);
   const { name, productId, availableStock } = product;
-  const quantity = getQuantity(cart, productId);
+  const quantity = isPreview ? 0 : getQuantity(cart, productId);
 
-  if (kind === 'staff') return null;
+  if (kind === 'staff' && !isPreview) return null;
   if (availableStock === 0 && quantity === 0) {
     return (
       <button
@@ -75,7 +77,7 @@ export function QuantityControl({
       <button
         ref={plusRef}
         type="button"
-        disabled={kind === 'loading'}
+        disabled={kind === 'loading' && !isPreview}
         aria-label={quantity > 0 ? `One ${name} more` : `Add ${name} to cart`}
         className={
           quantity > 0

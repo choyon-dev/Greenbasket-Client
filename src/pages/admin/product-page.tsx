@@ -15,11 +15,9 @@ export function NewProductPage() {
   return (
     <>
       <PageHeader title="New product" />
-      <div className="max-w-3xl">
-        <ProductForm
-          onSaved={({ id }) => void navigate(`/admin/products/${id}`, { replace: true })}
-        />
-      </div>
+      <ProductForm
+        onSaved={({ id }) => void navigate(`/admin/products/${id}`, { replace: true })}
+      />
     </>
   );
 }
@@ -44,18 +42,21 @@ export function ProductPage() {
   return (
     <>
       <PageHeader title={product.name} action={<VisibilityLabel product={product} />} />
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_22rem]">
-        <ProductForm key={product.id} product={product} />
-        <div className="flex flex-col gap-6">
-          <StockCard product={product} />
-          {can('catalogue.edit') && (
-            <>
-              <DuplicateCard product={product} />
-              <ArchiveCard product={product} />
-            </>
-          )}
-        </div>
-      </div>
+      <ProductForm
+        key={product.id}
+        product={product}
+        aside={
+          <>
+            <StockCard product={product} />
+            {can('catalogue.edit') && (
+              <>
+                <DuplicateCard product={product} />
+                <ArchiveCard product={product} />
+              </>
+            )}
+          </>
+        }
+      />
     </>
   );
 }
