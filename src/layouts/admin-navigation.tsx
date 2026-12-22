@@ -17,7 +17,7 @@ export function AdminNavigation({ onNavigate }: AdminNavigationProps) {
   ];
 
   return (
-    <div className="flex h-full flex-col gap-8 bg-neutral p-4 text-neutral-content">
+    <div className="flex min-h-full flex-col gap-8 bg-neutral p-4 text-neutral-content">
       <div className="px-3 pt-2">
         <Logo />
       </div>
