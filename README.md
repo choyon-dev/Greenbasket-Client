@@ -22,6 +22,7 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 - Checkout with saved delivery details, a coupon and a choice of cash on delivery or a card. A price change while the page is open asks to confirm the new total.
 - Card payment through Stripe in test mode, with clear results: paid, waiting, failed, cancelled and refunded.
 - Shopping assistant that answers in plain text, with real products of the shop that go straight into the cart.
+- In the customer account, the assistant also knows the customer's orders: it says where an order is, offers to buy an order again, plans the week from what the customer usually buys (with swaps for sold-out products), and drafts a review from the customer's own words. Every offer waits for the customer's tap.
 - Customer account with orders, their status history, cancellation, receipts and the profile.
 - Pages and a blog written in the dashboard.
 
