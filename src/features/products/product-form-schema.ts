@@ -3,11 +3,19 @@ import { emptyToNull, takaSchema, toTakaText, wholeNumberSchema } from '@/lib/fo
 import { optionalSlugSchema } from '@/lib/slug-schema';
 import type { AdminProduct } from './products-api';
 
+/** Search engines show about this much. */
+export const MAX_SHORT_DESCRIPTION_LENGTH = 160;
+
 const priceSchema = takaSchema.refine((paisa) => paisa > 0, 'Enter a price above zero.');
 
 export const productFormSchema = z
   .object({
     name: z.string().trim().min(2, 'Enter at least 2 characters.').max(120),
+    shortDescription: emptyToNull(
+      z
+        .string()
+        .max(MAX_SHORT_DESCRIPTION_LENGTH, `Use up to ${MAX_SHORT_DESCRIPTION_LENGTH} characters.`),
+    ),
     description: z.string().trim().min(1, 'Describe the product.').max(5000),
     categoryId: z.string().min(1, 'Choose a category.'),
     unit: z.string().trim().min(1, 'Enter a unit such as 1 kg.').max(40),
@@ -47,6 +55,7 @@ export type ProductFormValues = z.output<typeof productFormSchema>;
 export function getFormDefaults(product?: AdminProduct): ProductFormInput {
   return {
     name: product?.name ?? '',
+    shortDescription: product?.shortDescription ?? '',
     description: product?.description ?? '',
     categoryId: product?.categoryId ?? '',
     unit: product?.unit ?? '',

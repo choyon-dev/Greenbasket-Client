@@ -20,6 +20,7 @@ const adminProductSchema = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  shortDescription: z.string().nullable(),
   description: z.string(),
   categoryId: z.string(),
   images: z.array(z.object({ url: z.string(), alt: z.string() })),

@@ -3,7 +3,13 @@ import { Controller, useForm } from 'react-hook-form';
 import { Link } from 'react-router';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
-import { FormField, SelectField, TakaField, ToggleField } from '@/components/form-fields';
+import {
+  FormField,
+  SelectField,
+  TakaField,
+  TextareaField,
+  ToggleField,
+} from '@/components/form-fields';
 import { RichTextField } from '@/components/rich-text-field';
 import { useAdminCategories } from '@/features/categories/categories-api';
 import { getTreeLabel, sortAsTree } from '@/features/catalogue/category-tree';
@@ -12,6 +18,7 @@ import { useCan } from '@/features/session/permissions';
 import { showServerErrors } from '@/lib/server-errors';
 import {
   getFormDefaults,
+  MAX_SHORT_DESCRIPTION_LENGTH,
   productFormSchema,
   toRequestBody,
   type ProductFormInput,
@@ -73,6 +80,16 @@ export function ProductForm({ product, onSaved }: ProductFormProps) {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <FormField label="Name" error={errors.name?.message} {...register('name')} />
+            </div>
+            <div className="sm:col-span-2">
+              <TextareaField
+                label="Short description"
+                hint={`One or two sentences at the top of the product page. Search engines show it too. Up to ${MAX_SHORT_DESCRIPTION_LENGTH} characters.`}
+                rows={2}
+                maxLength={MAX_SHORT_DESCRIPTION_LENGTH}
+                error={errors.shortDescription?.message}
+                {...register('shortDescription')}
+              />
             </div>
             <div className="sm:col-span-2">
               <Controller

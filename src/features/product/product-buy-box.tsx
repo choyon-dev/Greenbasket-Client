@@ -59,6 +59,9 @@ export function ProductBuyBox({ product, category }: ProductBuyBoxProps) {
           {product.name}
         </h1>
         <p className="mt-2 text-lg">{[product.unit, category?.name].filter(Boolean).join(', ')}</p>
+        {product.shortDescription && (
+          <p className="mt-3 max-w-prose text-lg text-pretty">{product.shortDescription}</p>
+        )}
       </div>
       <a
         href="#reviews"

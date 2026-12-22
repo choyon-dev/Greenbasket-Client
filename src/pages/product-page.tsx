@@ -15,6 +15,7 @@ import { ProductBuyBox } from '@/features/product/product-buy-box';
 import { ProductGallery } from '@/features/product/product-gallery';
 import { ProductReviews } from '@/features/product/product-reviews';
 import { PageTitle } from '@/features/store/page-title';
+import { RichText } from '@/components/rich-text';
 import { useGround } from '@/layouts/shop/ground';
 import { ApiError } from '@/lib/api-client';
 
@@ -137,7 +138,7 @@ export function ProductPage() {
   const { product, related } = data;
   return (
     <>
-      <PageTitle title={product.name} />
+      <PageTitle title={product.name} description={product.shortDescription} />
       <div
         ref={bandRef}
         data-aisle={category?.colour}
@@ -160,7 +161,9 @@ export function ProductPage() {
           >
             About this product
           </h2>
-          <p className="mt-4 max-w-prose text-lg whitespace-pre-line">{product.description}</p>
+          <div className="mt-6 max-w-prose text-lg">
+            <RichText>{product.description}</RichText>
+          </div>
         </section>
         <div className={WIDTH}>
           <ProductReviews product={product} />
