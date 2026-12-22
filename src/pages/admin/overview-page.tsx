@@ -2,6 +2,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/components/card';
 import { ErrorNotice } from '@/components/error-notice';
 
+import { SetupChecklist } from '@/features/integrations/setup-checklist';
 import { OrderTable } from '@/features/orders/order-table';
 import { OrderStatusTiles } from '@/features/orders/order-status-tiles';
 import { KeyFigures } from '@/features/overview/key-figures';
@@ -15,6 +16,7 @@ import {
 import { SalesPanel } from '@/features/overview/sales-panel';
 import { SegmentedControl } from '@/components/segmented-control';
 import { TopProducts } from '@/features/overview/top-products';
+import { useCan } from '@/features/session/permissions';
 import { useCurrentUser } from '@/features/session/use-current-user';
 import { PageTitle } from '@/features/store/page-title';
 import { getDhakaHour } from '@/lib/format';
@@ -79,6 +81,7 @@ function SummarySkeleton() {
 
 export function OverviewPage() {
   const { data: user } = useCurrentUser();
+  const can = useCan();
   const { data: summary, error, refetch } = useAdminSummary();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -100,6 +103,8 @@ export function OverviewPage() {
           onChange={(value) => setSearchParams({ range: value }, { replace: true })}
         />
       </div>
+
+      {can('integrations.edit') && <SetupChecklist />}
 
       <div className="grid gap-4 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
