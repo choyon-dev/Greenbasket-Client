@@ -79,17 +79,20 @@ export function SalesChart({ periods, measure, label }: SalesChartProps) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
-        <caption>{label}</caption>
-        <tbody>
-          {periods.map((period) => (
-            <tr key={period.period}>
-              <th scope="row">{formatPeriod(period.period)}</th>
-              <td>{formatTaka(period[measure])}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      {/* A table ignores the size that hides it, so a wrapper hides it instead. */}
+      <div className="sr-only">
+        <table>
+          <caption>{label}</caption>
+          <tbody>
+            {periods.map((period) => (
+              <tr key={period.period}>
+                <th scope="row">{formatPeriod(period.period)}</th>
+                <td>{formatTaka(period[measure])}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
