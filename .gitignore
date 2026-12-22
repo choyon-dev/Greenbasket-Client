@@ -1,0 +1,33 @@
+# Dependencies and builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Tests
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# Local settings: nothing secret belongs in a client, but local values stay local
+.env
+.env.*
+!.env.example
+
+# Hosting
+.vercel/
+
+# Logs and caches
+*.log
+npm-debug.log*
+.npm-cache/
+
+# Editors and systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Copy of the server repository, checked out next to the client by CI
+/server/
