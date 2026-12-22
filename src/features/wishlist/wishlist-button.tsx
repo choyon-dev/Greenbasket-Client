@@ -14,7 +14,7 @@ interface WishlistButtonProps {
 
 const ICON_LOOK =
   'btn btn-circle btn-sm border-0 bg-base-100/90 text-base-content shadow-sm hover:bg-base-100';
-const LABELLED_LOOK = 'btn w-fit gap-2 border-0 bg-base-100/90 text-base-content hover:bg-base-100';
+const LABELLED_LOOK = 'btn min-h-11 w-fit gap-2 border-0 bg-base-100/90 text-base-content hover:bg-base-100';
 
 /** Saves a product for later. Guests are asked to sign in; staff have no list. */
 export function WishlistButton({
@@ -29,6 +29,8 @@ export function WishlistButton({
   const toggle = useToggleWishlist();
 
   if (kind === 'staff' || kind === 'loading') return null;
+  // A heart on every card would only lead guests to sign in, so they see it on the product page.
+  if (kind === 'guest' && !isLabelled) return null;
   const look = `${isLabelled ? LABELLED_LOOK : ICON_LOOK} ${className}`;
 
   if (kind === 'guest') {

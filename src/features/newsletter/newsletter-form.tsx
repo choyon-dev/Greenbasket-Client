@@ -28,7 +28,7 @@ export function NewsletterForm({ tone = 'light' }: NewsletterFormProps) {
         <h2 id={id} className="text-xl font-bold">
           Offers in your inbox
         </h2>
-        <p className={tone === 'dark' ? 'opacity-80' : 'text-base-content/75'}>
+        <p className={tone === 'dark' ? '' : 'text-base-content/75'}>
           New products and offers from {store.storeName}, about once a week.
         </p>
       </div>
@@ -45,19 +45,19 @@ export function NewsletterForm({ tone = 'light' }: NewsletterFormProps) {
               autoComplete="email"
               aria-label="Email address"
               placeholder="you@example.com"
-              className="input join-item w-full text-base-content"
+              className="input join-item min-h-11 w-full text-base-content"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
             />
             <button
               type="submit"
-              className="btn join-item btn-primary"
+              className="btn join-item min-h-11 btn-primary"
               disabled={subscribe.isPending}
             >
               {subscribe.isPending ? 'Sending…' : 'Sign up'}
             </button>
           </div>
-          <p className={`text-sm ${tone === 'dark' ? 'opacity-80' : 'text-base-content/75'}`}>
+          <p className={`text-sm ${tone === 'dark' ? '' : 'text-base-content/75'}`}>
             We send a link to confirm first. You can stop at any time.
           </p>
           {subscribe.error && <ErrorNotice error={subscribe.error} />}
