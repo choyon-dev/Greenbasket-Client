@@ -15,6 +15,7 @@ import {
 interface IntegrationPanelProps {
   integration: Integration;
   webhookUrl: string;
+  googleRedirectUrl: string;
   onClose: () => void;
 }
 
@@ -29,7 +30,12 @@ function getStartValue({ kind, value }: IntegrationField): string {
 }
 
 /** The fields come from the server, so that a new service needs no change here. */
-export function IntegrationPanel({ integration, webhookUrl, onClose }: IntegrationPanelProps) {
+export function IntegrationPanel({
+  integration,
+  webhookUrl,
+  googleRedirectUrl,
+  onClose,
+}: IntegrationPanelProps) {
   const { name, title, fields, status, openPayments } = integration;
   const [values, setValues] = useState<Record<string, string>>({});
   const [password, setPassword] = useState('');
@@ -41,6 +47,7 @@ export function IntegrationPanel({ integration, webhookUrl, onClose }: Integrati
   const fieldErrors = getFieldErrors(error);
   const isPending = save.isPending || remove.isPending;
   const needsWebhook = fields.some((field) => field.name.includes('WEBHOOK'));
+  const needsRedirect = name === 'google';
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -108,6 +115,13 @@ export function IntegrationPanel({ integration, webhookUrl, onClose }: Integrati
           <p className="rounded-field bg-base-200 px-4 py-3">
             For the live site, add this address as a webhook at {title}:{' '}
             <span className="font-medium break-all">{webhookUrl}</span>
+          </p>
+        )}
+
+        {needsRedirect && (
+          <p className="rounded-field bg-base-200 px-4 py-3">
+            At Google, add this address under &quot;Authorized redirect URIs&quot; of the client:{' '}
+            <span className="font-medium break-all">{googleRedirectUrl}</span>
           </p>
         )}
 

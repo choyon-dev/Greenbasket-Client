@@ -31,6 +31,7 @@ const integrationSchema = z.object({
 const overviewSchema = z.object({
   canSave: z.boolean(),
   webhookUrl: z.string(),
+  googleRedirectUrl: z.string(),
   integrations: z.array(integrationSchema),
 });
 

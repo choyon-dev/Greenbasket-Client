@@ -53,6 +53,7 @@ export function IntegrationsPage() {
           key={openIntegration.name}
           integration={openIntegration}
           webhookUrl={data.webhookUrl}
+          googleRedirectUrl={data.googleRedirectUrl}
           onClose={close}
         />
       )}
