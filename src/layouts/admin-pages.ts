@@ -1,4 +1,5 @@
 import {
+  Bot,
   ChartColumn,
   CreditCard,
   FileText,
@@ -39,6 +40,7 @@ export const ADMIN_PAGES: AdminPage[] = [
   { to: '/admin/staff', label: 'Staff', Icon: IdCard, permission: 'staff.manage' },
   { to: '/admin/activity', label: 'Activity', Icon: History, permission: 'activity.view' },
   { to: '/admin/settings', label: 'Store settings', Icon: Settings, permission: 'settings.edit' },
+  { to: '/admin/assistant', label: 'Assistant', Icon: Bot, permission: 'settings.edit' },
   {
     to: '/admin/integrations',
     label: 'Integrations',

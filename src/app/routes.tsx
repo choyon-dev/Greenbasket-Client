@@ -139,6 +139,10 @@ const adminRoutes: RouteObject = {
             path: 'settings',
             ...lazyPage(() => import('@/pages/admin/settings-page'), 'SettingsPage'),
           },
+          {
+            path: 'assistant',
+            ...lazyPage(() => import('@/pages/admin/assistant-page'), 'AssistantPage'),
+          },
         ]),
         withPermission('integrations.edit', [
           {

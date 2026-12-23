@@ -38,13 +38,17 @@ const actionSchema = z.discriminatedUnion('type', [
 
 export type AssistantAction = z.infer<typeof actionSchema>;
 
-const answerSchema = z.object({
+export const answerSchema = z.object({
   /** Plain text. It is never read as HTML or Markdown. */
   reply: z.string(),
   /** Real products of the shop that the answer is about. */
   products: z.array(productSchema),
   actions: z.array(actionSchema),
+  /** Pages of the shop. The server keeps only paths that it offered, so they stay inside it. */
+  links: z.array(z.object({ path: z.string().startsWith('/'), title: z.string() })).default([]),
 });
+
+export type AssistantLink = z.infer<typeof answerSchema>['links'][number];
 
 export type AssistantAnswer = z.infer<typeof answerSchema>;
 
@@ -62,24 +66,24 @@ export interface AssistantQuestion {
   orderNumber: string | null;
 }
 
+/** The end of the conversation, in the size the server takes. */
+export const toHistory = (history: AssistantTurn[]) =>
+  history
+    .slice(-MAX_HISTORY)
+    .map(({ from, text }) => ({ from, text: text.slice(0, MAX_HISTORY_TEXT) }));
+
 export function useAskAssistant() {
   return useMutation({
     mutationFn: ({ message, history, isCustomer, orderNumber }: AssistantQuestion) =>
       isCustomer
         ? apiRequest('/assistant/account', {
             method: 'POST',
-            body: {
-              message,
-              orderNumber,
-              history: history
-                .slice(-MAX_HISTORY)
-                .map(({ from, text }) => ({ from, text: text.slice(0, MAX_HISTORY_TEXT) })),
-            },
+            body: { message, orderNumber, history: toHistory(history) },
             schema: answerSchema,
           })
         : apiRequest('/assistant/chat', {
             method: 'POST',
-            body: { message },
+            body: { message, history: toHistory(history) },
             schema: answerSchema,
           }),
   });

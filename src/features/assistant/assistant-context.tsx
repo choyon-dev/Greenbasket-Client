@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { useCartOwner } from '@/features/cart/use-cart';
 import type { Product } from '@/features/catalogue/catalogue-api';
-import { useAskAssistant, type AssistantAction } from './assistant-api';
+import { useAskAssistant, type AssistantAction, type AssistantLink } from './assistant-api';
 
 export interface ChatMessage {
   id: number;
@@ -9,6 +9,7 @@ export interface ChatMessage {
   text: string;
   products: Product[];
   actions: AssistantAction[];
+  links?: AssistantLink[];
   isError?: boolean;
 }
 
@@ -58,8 +59,8 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
     askAssistant.mutate(
       { message: trimmed, history, isCustomer, orderNumber: about },
       {
-        onSuccess: ({ reply, products, actions }) =>
-          addMessage({ from: 'assistant', text: reply, products, actions }),
+        onSuccess: ({ reply, products, actions, links }) =>
+          addMessage({ from: 'assistant', text: reply, products, actions, links }),
         onError: (error) =>
           addMessage({
             from: 'assistant',

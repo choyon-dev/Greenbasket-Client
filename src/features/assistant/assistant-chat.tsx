@@ -1,4 +1,4 @@
-import { Send } from 'lucide-react';
+import { ArrowRight, Send } from 'lucide-react';
 import { m } from 'motion/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
@@ -7,6 +7,7 @@ import { toCartProduct } from '@/features/cart/cart';
 import { QuantityControl } from '@/features/cart/quantity-control';
 import { getProductPath, type Product } from '@/features/catalogue/catalogue-api';
 import { ProductPicture } from '@/features/catalogue/product-picture';
+import { useStore } from '@/features/store/use-store';
 import { formatTaka } from '@/lib/format';
 import { AssistantActions } from './assistant-actions';
 import { MAX_QUESTION_LENGTH } from './assistant-api';
@@ -73,6 +74,18 @@ function Message({ message, onLeave }: { message: ChatMessage; onLeave: () => vo
       {message.actions.length > 0 && (
         <AssistantActions actions={message.actions} onLeave={onLeave} />
       )}
+      {message.links && message.links.length > 0 && (
+        <ul aria-label="Pages of the shop" className="flex flex-wrap gap-2">
+          {message.links.map(({ path, title }) => (
+            <li key={path}>
+              <Link to={path} onClick={onLeave} className="btn min-h-11 btn-outline btn-sm">
+                {title}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </m.li>
   );
 }
@@ -99,6 +112,9 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
       ? [`Where is order ${orderNumber}?`, `Can I still cancel order ${orderNumber}?`]
       : [...ACCOUNT_QUESTIONS, ...suggestions]
     : suggestions;
+  const { data: store } = useStore();
+  const name = store?.assistant.name ?? 'Shopping assistant';
+  const greeting = store?.assistant.greeting;
   const [text, setText] = useState('');
   const inputId = useId();
   const endRef = useRef<HTMLDivElement>(null);
@@ -113,7 +129,7 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
   }, [messages.length, isThinking]);
 
   return (
-    <Sheet title="Shopping assistant" onClose={close}>
+    <Sheet title={name} onClose={close}>
       <p className="rounded-field bg-base-200 px-3 py-2 text-sm">
         Answers come from an AI model. They are suggestions only and can be wrong, and prices and
         stock can change. The shop always shows what counts.
@@ -131,10 +147,11 @@ export function AssistantChat({ suggestions }: AssistantChatProps) {
       <div className="flex-1 py-4">
         {messages.length === 0 ? (
           <div className="flex flex-col gap-3">
+            {greeting && <p className="font-medium whitespace-pre-line">{greeting}</p>}
             <p>
               {isAboutAccount
-                ? 'Ask about your orders, what to buy again, or products, recipes and the week ahead.'
-                : 'Ask about products, recipes or what to buy for the week.'}
+                ? 'Ask about your orders, what to buy again, products, recipes, or delivery and payment.'
+                : 'Ask about products, recipes, what to buy for the week, or delivery and payment.'}
             </p>
             {questions.length > 0 && (
               <ul aria-label="Questions to start with" className="flex flex-wrap gap-2">

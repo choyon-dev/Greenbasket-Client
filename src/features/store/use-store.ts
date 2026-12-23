@@ -30,6 +30,10 @@ const storeSchema = z.object({
   isGoogleSignInEnabled: z.boolean(),
   isOnlinePaymentEnabled: z.boolean(),
   isAssistantEnabled: z.boolean(),
+  /** How the owner named the assistant, and its first message. */
+  assistant: z
+    .object({ name: z.string(), greeting: z.string().nullable() })
+    .default({ name: 'Shopping assistant', greeting: null }),
   hasBlog: z.boolean(),
   hasNewsletter: z.boolean().default(false),
   canUploadImages: z.boolean().default(false),
