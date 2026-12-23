@@ -22,12 +22,15 @@ const settingsSchema = z.object({
   deliveryAreas: z.array(z.string()),
   deliveryNote: z.string().nullable(),
   acceptsCashOnDelivery: z.boolean(),
+  acceptsCardPayment: z.boolean().default(true),
   isAcceptingOrders: z.boolean(),
   pausedMessage: z.string().nullable(),
   minimumOrderAmount: z.number().nullable(),
   defaultLowStockThreshold: z.number(),
   notificationEmail: z.string().nullable(),
   currency: z.string(),
+  /** Whether Stripe keys are saved under Integrations. */
+  isCardPaymentConnected: z.boolean().default(false),
 });
 
 export type StoreSettings = z.infer<typeof settingsSchema>;

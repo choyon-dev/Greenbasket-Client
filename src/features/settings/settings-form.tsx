@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, Trash2 } from 'lucide-react';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Link } from 'react-router';
 import { z } from 'zod';
 import { Card } from '@/components/card';
 import { FormFooter } from '@/components/form-footer';
@@ -54,6 +55,7 @@ const settingsFormSchema = z.object({
   isAcceptingOrders: z.boolean(),
   pausedMessage: optionalText(300),
   acceptsCashOnDelivery: z.boolean(),
+  acceptsCardPayment: z.boolean(),
   minimumOrderAmount: emptyToNull(
     takaSchema.refine((paisa) => paisa > 0, 'Enter an amount above zero, or leave it empty.'),
   ),
@@ -86,6 +88,7 @@ function getDefaults(settings: StoreSettings): FormInput {
     isAcceptingOrders: settings.isAcceptingOrders,
     pausedMessage: settings.pausedMessage ?? '',
     acceptsCashOnDelivery: settings.acceptsCashOnDelivery,
+    acceptsCardPayment: settings.acceptsCardPayment,
     minimumOrderAmount: toTakaText(settings.minimumOrderAmount),
     defaultLowStockThreshold: String(settings.defaultLowStockThreshold),
     notificationEmail: settings.notificationEmail ?? '',
@@ -252,7 +255,7 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
 
       <Card
         title="Orders and payment"
-        description="Card payment is offered while Stripe is connected under Integrations."
+        description="Keep at least one way to pay switched on. To stop all orders, use the first switch."
       >
         <div className="grid gap-5 sm:grid-cols-2">
           <ToggleField
@@ -270,6 +273,24 @@ export function SettingsForm({ settings }: { settings: StoreSettings }) {
             label="Accept cash on delivery"
             hint="Without it, customers can only pay by card."
             {...register('acceptsCashOnDelivery')}
+          />
+          <ToggleField
+            label="Accept card payment"
+            hint={
+              settings.isCardPaymentConnected ? (
+                'Customers pay on the secure Stripe page. Your keys stay saved while it is off.'
+              ) : (
+                <>
+                  Needs Stripe.{' '}
+                  <Link to="/admin/integrations?open=stripe" className="link font-medium">
+                    Connect Stripe
+                  </Link>{' '}
+                  under Integrations first.
+                </>
+              )
+            }
+            disabled={!settings.isCardPaymentConnected}
+            {...register('acceptsCardPayment')}
           />
           <TakaField
             label="Smallest order"

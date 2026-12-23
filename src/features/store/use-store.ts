@@ -23,6 +23,7 @@ const storeSchema = z.object({
   deliveryCharge: z.number(),
   freeDeliveryThreshold: z.number().nullable(),
   acceptsCashOnDelivery: z.boolean().default(true),
+  acceptsCardPayment: z.boolean().default(true),
   isAcceptingOrders: z.boolean().default(true),
   pausedMessage: z.string().nullable().default(null),
   minimumOrderAmount: z.number().nullable().default(null),

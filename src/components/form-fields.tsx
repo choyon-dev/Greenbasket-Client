@@ -127,7 +127,7 @@ export function SelectField({
 
 interface ToggleFieldProps extends ComponentProps<'input'> {
   label: string;
-  hint: string;
+  hint: ReactNode;
 }
 
 export function ToggleField({ label, hint, ...inputProps }: ToggleFieldProps) {
