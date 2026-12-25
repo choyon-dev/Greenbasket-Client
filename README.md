@@ -4,7 +4,7 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 
 |                   |                                                                                                  |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
-| Live website      | Added after deployment                                                                           |
+| Live website      | [greenbasket-client-ten.vercel.app](https://greenbasket-client-ten.vercel.app)                   |
 | Server repository | [Greenbasket-server](https://github.com/choyon-dev/Greenbasket-server)                           |
 | Project documents | [docs in the server repository](https://github.com/choyon-dev/Greenbasket-server/tree/main/docs) |
 
@@ -21,7 +21,7 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 - Cart for guests and customers. Prices, delivery and totals come from the server. A guest's cart moves into the account at sign-in.
 - Checkout with saved delivery details, a coupon and a choice of cash on delivery or a card. A price change while the page is open asks to confirm the new total.
 - Card payment through Stripe in test mode, with clear results: paid, waiting, failed, cancelled and refunded.
-- Shopping assistant that answers in plain text, with real products of the shop that go straight into the cart.
+- Shopping assistant that knows the shop's delivery, payment, hours, pages and offers, answers in plain text, suggests real products that go straight into the cart, and links to the right page of the shop.
 - In the customer account, the assistant also knows the customer's orders: it says where an order is, offers to buy an order again, plans the week from what the customer usually buys (with swaps for sold-out products), and drafts a review from the customer's own words. Every offer waits for the customer's tap.
 - Customer account with orders, their status history, cancellation, receipts and the profile.
 - Pages and a blog written in the dashboard.
@@ -31,7 +31,8 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 - Overview with sales, the next order to handle, stock warnings and counts.
 - Orders, products, categories and their pages, home page content, pages and posts, reviews, coupons, payments and refunds, customers.
 - Staff accounts of four kinds, each with its own permissions, and an activity log.
-- Store settings and integrations: the keys for Stripe, OpenRouter, Cloudinary and Brevo are entered and tested in the dashboard.
+- Store settings and integrations: the keys for Stripe, OpenRouter, Cloudinary and Brevo are entered and tested in the dashboard. Card payment and cash on delivery can each be switched on and off.
+- Assistant page: its name, greeting, tone, language, notes and questions with answers, a box to try it, and a list of what customers asked for that the shop does not sell.
 
 **Quality**
 
@@ -78,6 +79,10 @@ You need Node.js 22.22 or newer. The client needs no configuration; in developme
 | `npm run demo`     | The temporary demo shop, with the API from the server repository   |
 | `npm run test:e2e` | Browser tests in Chrome against a temporary shop                   |
 
+## Demo access
+
+The evaluation accounts, one owner and one customer, are sent privately with the submission and are never committed. To look around without them, run `npm run demo` as described above.
+
 ## Payment in test mode
 
 Card payments use Stripe in test mode, so no money moves. Use the card number `4242 4242 4242 4242`, any future date and any three digits. Cash on delivery works without any payment account.
@@ -85,3 +90,5 @@ Card payments use Stripe in test mode, so no money moves. Use the card number `4
 ## Deployment
 
 The client deploys to Vercel. [vercel.json](vercel.json) forwards `/api` to the server on Render, makes refresh work on nested routes and sends the security headers. The steps are in [deployment and submission](https://github.com/choyon-dev/Greenbasket-server/blob/main/docs/11-deployment-and-submission.md).
+
+**Known limits of the free tiers:** the server sleeps when idle, so the first visit after a pause can take about a minute; the site shows a message while it wakes. Atlas, Cloudinary, Brevo and OpenRouter have quotas.
