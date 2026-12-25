@@ -20,8 +20,18 @@ function needsWebhook(integration: Integration): boolean {
   );
 }
 
+/** Either provider runs the assistant, so the other one is not a missing step. */
+const ASSISTANT_PROVIDERS = new Set(['openrouter', 'anthropic']);
+
 function getSteps(integrations: Integration[]): Step[] {
-  return integrations.flatMap((integration): Step[] => {
+  const hasAssistant = integrations.some(
+    (integration) => ASSISTANT_PROVIDERS.has(integration.name) && isOn(integration),
+  );
+  const needed = integrations.filter(
+    (integration) =>
+      !hasAssistant || !ASSISTANT_PROVIDERS.has(integration.name) || isOn(integration),
+  );
+  return needed.flatMap((integration): Step[] => {
     const { name, title, purpose, status } = integration;
     const steps: Step[] = [
       {

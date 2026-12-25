@@ -9,6 +9,7 @@ import { FormField, SelectField, TextareaField, ToggleField } from '@/components
 import { emptyToNull } from '@/lib/form-schemas';
 import {
   LANGUAGES,
+  PROVIDERS,
   TONES,
   useSaveAssistantSettings,
   type AssistantSettings,
@@ -36,6 +37,8 @@ const formSchema = z.object({
     .max(MAX_FAQS),
   tone: z.enum(['friendly', 'brief']),
   language: z.enum(['auto', 'en', 'bn']),
+  provider: z.enum(['openrouter', 'anthropic']),
+  usesFallback: z.boolean(),
 });
 
 type FormInput = z.input<typeof formSchema>;
@@ -50,6 +53,8 @@ function getDefaults(settings: AssistantSettings): FormInput {
     faqs: settings.faqs,
     tone: settings.tone,
     language: settings.language,
+    provider: settings.provider,
+    usesFallback: settings.usesFallback,
   };
 }
 
@@ -69,6 +74,7 @@ export function AssistantSettingsForm({ settings }: { settings: AssistantSetting
   const faqs = useFieldArray({ control, name: 'faqs' });
   const save = useSaveAssistantSettings((saved) => reset(getDefaults(saved)));
   const notesLength = useWatch({ control, name: 'notes' })?.length ?? 0;
+  const connected = new Set<string>(settings.connectedProviders);
 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem] xl:items-start">
@@ -80,12 +86,55 @@ export function AssistantSettingsForm({ settings }: { settings: AssistantSetting
         {!settings.isModelConnected && (
           <p className="rounded-box bg-tint-peach px-4 py-3">
             The assistant needs an AI model.{' '}
+            <Link to="/admin/integrations?open=anthropic" className="link font-medium">
+              Connect Claude
+            </Link>{' '}
+            or{' '}
             <Link to="/admin/integrations?open=openrouter" className="link font-medium">
-              Connect OpenRouter
+              OpenRouter
             </Link>{' '}
             under Integrations. You can prepare everything here first.
           </p>
         )}
+
+        <Card
+          title="AI model"
+          description="The chat in the shop and in customer accounts answers with this provider."
+        >
+          <div className="grid gap-5 sm:grid-cols-2">
+            <SelectField
+              label="Answers come from"
+              hint="Only connected providers can be chosen."
+              error={errors.provider?.message}
+              {...register('provider')}
+            >
+              {Object.entries(PROVIDERS).map(([value, label]) => {
+                const isConnected = connected.has(value);
+                return (
+                  <option key={value} value={value} disabled={!isConnected}>
+                    {isConnected ? label : `${label} (not connected)`}
+                  </option>
+                );
+              })}
+            </SelectField>
+            <ToggleField
+              label="If it fails, the other one answers"
+              hint={
+                connected.size > 1
+                  ? 'Used when the provider is busy, out of credit or down.'
+                  : 'Needs both providers connected.'
+              }
+              {...register('usesFallback')}
+            />
+          </div>
+          <p className="mt-4 text-sm text-base-content/75">
+            Keys and models are set under{' '}
+            <Link to="/admin/integrations?open=anthropic" className="link">
+              Integrations
+            </Link>
+            .
+          </p>
+        </Card>
 
         <Card
           title="In the shop"
@@ -95,7 +144,7 @@ export function AssistantSettingsForm({ settings }: { settings: AssistantSetting
             <div className="sm:col-span-2">
               <ToggleField
                 label="Show the assistant"
-                hint="Off hides the chat for everybody. The OpenRouter key stays saved."
+                hint="Off hides the chat for everybody. The keys stay saved."
                 {...register('isEnabled')}
               />
             </div>

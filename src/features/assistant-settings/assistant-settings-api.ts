@@ -10,6 +10,8 @@ export const LANGUAGES = {
   en: 'Always English',
   bn: 'Always Bangla',
 } as const;
+export const PROVIDERS = { anthropic: 'Claude', openrouter: 'OpenRouter' } as const;
+export type Provider = keyof typeof PROVIDERS;
 
 const settingsSchema = z.object({
   isEnabled: z.boolean(),
@@ -19,12 +21,19 @@ const settingsSchema = z.object({
   faqs: z.array(z.object({ question: z.string(), answer: z.string() })),
   tone: z.enum(['friendly', 'brief']),
   language: z.enum(['auto', 'en', 'bn']),
-  /** Whether OpenRouter keys are saved under Integrations. */
+  // Defaults keep the page working while the server is one release behind.
+  provider: z.enum(['openrouter', 'anthropic']).default('openrouter'),
+  usesFallback: z.boolean().default(true),
+  /** Whether a model is connected under Integrations. */
   isModelConnected: z.boolean(),
+  connectedProviders: z.array(z.enum(['openrouter', 'anthropic'])).default([]),
 });
 
 export type AssistantSettings = z.infer<typeof settingsSchema>;
-export type AssistantSettingsInput = Omit<AssistantSettings, 'isModelConnected'>;
+export type AssistantSettingsInput = Omit<
+  AssistantSettings,
+  'isModelConnected' | 'connectedProviders'
+>;
 
 export function useAssistantSettings() {
   return useQuery({

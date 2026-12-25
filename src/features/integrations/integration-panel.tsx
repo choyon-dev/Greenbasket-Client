@@ -25,8 +25,8 @@ function getFieldErrors(error: Error | null): Record<string, string> {
 }
 
 /** A secret is never shown again, so its input starts empty and keeps the old value. */
-function getStartValue({ kind, value }: IntegrationField): string {
-  return kind === 'secret' ? '' : (value ?? '');
+function getStartValue({ kind, value, defaultValue }: IntegrationField): string {
+  return kind === 'secret' ? '' : (value ?? defaultValue ?? '');
 }
 
 /** The fields come from the server, so that a new service needs no change here. */
@@ -53,8 +53,10 @@ export function IntegrationPanel({
     event.preventDefault();
     remove.reset();
     const changes = fields.flatMap((field): [string, string | null][] => {
-      const text = values[field.name]?.trim();
-      if (text === undefined || text === getStartValue(field)) return [];
+      // A suggested value that was never saved is sent as if it had been typed.
+      const suggested = field.value === null ? field.defaultValue : undefined;
+      const text = (values[field.name] ?? suggested)?.trim();
+      if (text === undefined || (text === getStartValue(field) && !suggested)) return [];
       return [[field.name, text === '' ? null : text]];
     });
     save.mutate({ values: Object.fromEntries(changes), password, acceptsOpenPayments });
@@ -84,6 +86,7 @@ export function IntegrationPanel({
             return (
               <ModelPicker
                 key={field.name}
+                provider={name}
                 {...common}
                 hint={field.hint}
                 onChange={change}

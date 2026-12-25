@@ -31,8 +31,8 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 - Overview with sales, the next order to handle, stock warnings and counts.
 - Orders, products, categories and their pages, home page content, pages and posts, reviews, coupons, payments and refunds, customers.
 - Staff accounts of four kinds, each with its own permissions, and an activity log.
-- Store settings and integrations: the keys for Stripe, OpenRouter, Cloudinary and Brevo are entered and tested in the dashboard. Card payment and cash on delivery can each be switched on and off.
-- Assistant page: its name, greeting, tone, language, notes and questions with answers, a box to try it, and a list of what customers asked for that the shop does not sell.
+- Store settings and integrations: the keys for Stripe, OpenRouter, Claude, Cloudinary and Brevo are entered and tested in the dashboard. Card payment and cash on delivery can each be switched on and off.
+- Assistant page: whether Claude or OpenRouter answers, with the other as a fallback, its name, greeting, tone, language, notes and questions with answers, a box to try it, and a list of what customers asked for that the shop does not sell.
 
 **Quality**
 

@@ -12,6 +12,8 @@ const fieldSchema = z.object({
   hint: z.string(),
   kind: z.enum(['text', 'secret', 'models']),
   isRequired: z.boolean(),
+  /** Suggested while nothing is saved. */
+  defaultValue: z.string().optional(),
   /** For a secret only its last characters, for example ••••4f2a. */
   value: z.string().nullable(),
 });
@@ -102,10 +104,10 @@ export function useRemoveIntegration(name: string, onRemoved: () => void) {
 }
 
 /** Tests the key and loads all models that it can use. Without a key, the saved one is used. */
-export function useLoadModels() {
+export function useLoadModels(provider: string) {
   return useMutation({
     mutationFn: (apiKey: string | undefined) =>
-      apiRequest('/admin/integrations/openrouter/models', {
+      apiRequest(`/admin/integrations/${provider}/models`, {
         method: 'POST',
         body: { apiKey },
         schema: z.object({ models: z.array(modelSchema), maxModels: z.number() }),

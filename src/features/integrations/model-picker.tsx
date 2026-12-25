@@ -5,6 +5,8 @@ import { formatCount } from '@/lib/format';
 import { useLoadModels, type SelectableModel } from './integrations-api';
 
 interface ModelPickerProps {
+  /** The integration whose models are listed. */
+  provider: string;
   label: string;
   hint: string;
   error?: string;
@@ -84,6 +86,7 @@ function ChosenModels({
 }
 
 export function ModelPicker({
+  provider,
   label,
   hint,
   error,
@@ -92,7 +95,7 @@ export function ModelPicker({
   enteredKey,
   hasSavedKey,
 }: ModelPickerProps) {
-  const load = useLoadModels();
+  const load = useLoadModels(provider);
   const labelId = useId();
   const [search, setSearch] = useState('');
   const [isFreeOnly, setIsFreeOnly] = useState(false);
@@ -144,7 +147,7 @@ export function ModelPicker({
           <input
             type="search"
             aria-label="Search models"
-            placeholder="Search, for example gemini"
+            placeholder={`Search, for example ${provider === 'anthropic' ? 'haiku' : 'gemini'}`}
             className="input w-full"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -153,15 +156,17 @@ export function ModelPicker({
               if (event.key === 'Enter') event.preventDefault();
             }}
           />
-          <label className="flex items-center gap-3">
-            <input
-              type="checkbox"
-              className="checkbox"
-              checked={isFreeOnly}
-              onChange={(event) => setIsFreeOnly(event.target.checked)}
-            />
-            Free models only
-          </label>
+          {models.some(({ isFree }) => isFree) && (
+            <label className="flex items-center gap-3">
+              <input
+                type="checkbox"
+                className="checkbox"
+                checked={isFreeOnly}
+                onChange={(event) => setIsFreeOnly(event.target.checked)}
+              />
+              Free models only
+            </label>
+          )}
           {visibleModels.length > 0 ? (
             <ul className="flex max-h-80 flex-col overflow-y-auto" aria-label="Models">
               {visibleModels.map((model) => {
