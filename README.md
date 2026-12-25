@@ -81,7 +81,14 @@ You need Node.js 22.22 or newer. The client needs no configuration; in developme
 
 ## Demo access
 
-The evaluation accounts, one owner and one customer, are sent privately with the submission and are never committed. To look around without them, run `npm run demo` as described above.
+| Account  | Email                                   | Password           | Can do                                             |
+| -------- | --------------------------------------- | ------------------ | -------------------------------------------------- |
+| Owner    | `owner.demo@greenbasket.example.com`    | `GreenOwner2026`   | The whole dashboard at `/admin`, settings included |
+| Customer | `customer.demo@greenbasket.example.com` | `GreenShopper2026` | Shop, check out, follow orders, the account page   |
+
+These accounts exist only for the evaluation. Sign in at the live site's Sign in page. Pay by card with the Stripe test card below, or choose cash on delivery.
+
+To look around without them, run `npm run demo` as described above.
 
 ## Payment in test mode
 
