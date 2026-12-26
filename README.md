@@ -2,13 +2,10 @@
 
 The shop and the dashboard of GreenBasket, a single-vendor online grocery store for Bangladesh. Customers browse aisles, ask a shopping assistant, order with cash on delivery or a card, and follow every step of their order. One store runs everything from a dashboard, with staff accounts for the team. Prices are in BDT (৳).
 
-|                   |                                                                                                  |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| Live website      | [greenbasket-client-ten.vercel.app](https://greenbasket-client-ten.vercel.app)                   |
-| Server repository | [Greenbasket-server](https://github.com/choyon-dev/Greenbasket-server)                           |
-| Project documents | [docs in the server repository](https://github.com/choyon-dev/Greenbasket-server/tree/main/docs) |
-
-![The home page: one aisle at a time, in its own colour](docs/screenshots/home.png)
+|                   |                                                                                |
+| ----------------- | ------------------------------------------------------------------------------ |
+| Live website      | [greenbasket-client-ten.vercel.app](https://greenbasket-client-ten.vercel.app) |
+| Server repository | [Greenbasket-server](https://github.com/choyon-dev/Greenbasket-server)         |
 
 ## Features
 
@@ -40,13 +37,9 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 - Reduced motion respected everywhere. Movement uses CSS and the Motion library.
 - Security headers on Vercel, including a content security policy that allows scripts only from the site itself.
 
-| Phone                                                        | Category page                                     | Dashboard                                                 |
-| ------------------------------------------------------------ | ------------------------------------------------- | --------------------------------------------------------- |
-| ![The home page on a phone](docs/screenshots/home-phone.png) | ![A category page](docs/screenshots/category.png) | ![The dashboard overview](docs/screenshots/dashboard.png) |
-
 ## Technology
 
-React 19, Vite, TypeScript, React Router, TanStack Query, Tailwind CSS and DaisyUI, React Hook Form and Zod, and Motion. Tests use Vitest with Testing Library, and Playwright with axe in Chrome.
+React 19, Vite, TypeScript, React Router, TanStack Query, Tailwind CSS and DaisyUI, React Hook Form and Zod, and Motion.
 
 ## Run it locally
 
@@ -77,6 +70,6 @@ Card payments use Stripe in test mode, so no money moves. Use the card number `4
 
 ## Deployment
 
-The client deploys to Vercel. [vercel.json](vercel.json) forwards `/api` to the server on Render, makes refresh work on nested routes and sends the security headers. The steps are in [deployment and submission](https://github.com/choyon-dev/Greenbasket-server/blob/main/docs/11-deployment-and-submission.md).
+The client deploys to Vercel. [vercel.json](vercel.json) forwards `/api` to the server on Render, makes refresh work on nested routes and sends the security headers.
 
 **Known limits of the free tiers:** the server sleeps when idle, so the first visit after a pause can take about a minute; the site shows a message while it wakes. Atlas, Cloudinary, Brevo and OpenRouter have quotas.

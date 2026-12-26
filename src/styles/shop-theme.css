@@ -1,6 +1,6 @@
 /*
  * The look of the public shop: "Colour aisles". The layout of the shop switches it on with
- * data-theme, so the dashboards keep their own theme. Rules: docs/07-design-system.md
+ * data-theme, so the dashboards keep their own theme.
  */
 @plugin 'daisyui/theme' {
   name: 'greenbasket-shop';

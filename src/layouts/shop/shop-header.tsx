@@ -54,7 +54,7 @@ function CartButton({ onChange }: { onChange: () => void }) {
 
 /**
  * Merged with the page at the top. It makes room while people scroll down, and floats over the page
- * as a slim bar when they scroll up. Rules: docs/07-design-system.md
+ * as a slim bar when they scroll up.
  */
 export function ShopHeader({ ground }: { ground: Ground | undefined }) {
   const headerRef = useRef<HTMLElement>(null);

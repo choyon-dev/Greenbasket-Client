@@ -81,7 +81,7 @@ function ContactGroup() {
 
 /**
  * In the brand colour of the store. Shows only what the store filled in: nothing here is written in
- * the code. Rules: docs/07-design-system.md
+ * the code.
  */
 export function ShopFooter() {
   const { data: store } = useStore();

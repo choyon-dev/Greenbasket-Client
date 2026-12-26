@@ -6,7 +6,6 @@
   themes: false;
 }
 
-/* Colour roles and usage rules: docs/07-design-system.md */
 @plugin 'daisyui/theme' {
   name: 'greenbasket';
   default: true;
