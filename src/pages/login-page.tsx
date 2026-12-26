@@ -1,6 +1,5 @@
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { ErrorNotice } from '@/components/error-notice';
-import { DemoAccounts } from '@/features/auth/demo-accounts';
 import { GoogleButton } from '@/features/auth/google-button';
 import { LoginForm } from '@/features/auth/login-form';
 import { RETURN_PARAM } from '@/features/session/return-path';
@@ -24,8 +23,6 @@ export function LoginPage() {
             error={new Error('Google sign-in did not work. Try again, or use your password.')}
           />
         )}
-        {/* Not part of the production build. */}
-        {import.meta.env.DEV && <DemoAccounts />}
         <LoginForm />
         <Link to="/forgot-password" className="link self-start">
           Forgot password?

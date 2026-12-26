@@ -3,12 +3,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Tests
-coverage/
-test-results/
-playwright-report/
-blob-report/
-
 # Local settings: nothing secret belongs in a client, but local values stay local
 .env
 .env.*
@@ -28,6 +22,3 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
-
-# Copy of the server repository, checked out next to the client by CI
-/server/

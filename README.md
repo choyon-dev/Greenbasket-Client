@@ -36,7 +36,7 @@ The shop and the dashboard of GreenBasket, a single-vendor online grocery store 
 
 **Quality**
 
-- Responsive from 320 px phones to wide screens, checked automatically for overflow and accessibility (axe) on every page in the browser tests.
+- Responsive from 320 px phones to wide screens, checked for overflow and accessibility on every page.
 - Reduced motion respected everywhere. Movement uses CSS and the Motion library.
 - Security headers on Vercel, including a content security policy that allows scripts only from the site itself.
 
@@ -52,32 +52,15 @@ React 19, Vite, TypeScript, React Router, TanStack Query, Tailwind CSS and Daisy
 
 You need Node.js 22.22 or newer. The client needs no configuration; in development, Vite forwards `/api` to the API on port 5000.
 
-**To look around without any account:**
-
-1. Clone this repository and the [server repository](https://github.com/choyon-dev/Greenbasket-server) next to each other, with the server in a folder named `server`:
-
-   ```sh
-   git clone https://github.com/choyon-dev/Greenbasket-Client.git client
-   git clone https://github.com/choyon-dev/Greenbasket-server.git server
-   ```
-
-   A server elsewhere works too: set `GREENBASKET_SERVER_DIR` to its folder.
-
-2. Run `npm install` in both folders.
-3. Run `npm run demo` here. It opens a temporary shop with sample products, orders, reviews, pages and posts at `http://localhost:5175`. Its login page lists an account for each kind of access. It never touches a real database, and everything is gone when it stops.
-
-**With your own API:** start the server with `npm run dev` (see its README), then run `npm run dev` here. The site opens at `http://localhost:5173`.
+Start the server with `npm run dev` (see its README), then run `npm install` and `npm run dev` here. The site opens at `http://localhost:5173`.
 
 ## Commands
 
-| Command            | Purpose                                                            |
-| ------------------ | ------------------------------------------------------------------ |
-| `npm run dev`      | Start with automatic reload                                        |
-| `npm run check`    | Format check, lint, types, tests and build. Run before each commit |
-| `npm test`         | Unit and component tests                                           |
-| `npm run build`    | Production build                                                   |
-| `npm run demo`     | The temporary demo shop, with the API from the server repository   |
-| `npm run test:e2e` | Browser tests in Chrome against a temporary shop                   |
+| Command         | Purpose                                                     |
+| --------------- | ----------------------------------------------------------- |
+| `npm run dev`   | Start with automatic reload                                 |
+| `npm run check` | Format check, lint, types and build. Run before each commit |
+| `npm run build` | Production build                                            |
 
 ## Demo access
 
@@ -87,8 +70,6 @@ You need Node.js 22.22 or newer. The client needs no configuration; in developme
 | Customer | `customer.demo@greenbasket.example.com` | `GreenShopper2026` | Shop, check out, follow orders, the account page   |
 
 These accounts exist only for the evaluation. Sign in at the live site's Sign in page. Pay by card with the Stripe test card below, or choose cash on delivery.
-
-To look around without them, run `npm run demo` as described above.
 
 ## Payment in test mode
 

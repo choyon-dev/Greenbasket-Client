@@ -1,7 +1,6 @@
 /*
  * One set of colours for each aisle: the ground, the large word on it, and normal text. The names
- * are the ones of src/features/catalogue/aisle-colour.ts. tests/aisle-colours.test.ts checks that
- * every set exists and that its text can be read.
+ * are the ones of src/features/catalogue/aisle-colour.ts.
  */
 [data-aisle='mango'] {
   --aisle-ground: #ffbe1a;
